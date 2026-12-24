@@ -45,6 +45,7 @@ class HostDeckApplication(Adw.Application):
         page: str | None = None,
         width: int | None = None,
         height: int | None = None,
+        dialog: str | None = None,
         paths: Paths | None = None,
     ) -> None:
         flags = Gio.ApplicationFlags.NON_UNIQUE if screenshot else Gio.ApplicationFlags.DEFAULT_FLAGS
@@ -58,6 +59,7 @@ class HostDeckApplication(Adw.Application):
         self._page = page
         self._width = width
         self._height = height
+        self._dialog = dialog
 
     # -- cycle de vie -----------------------------------------------------
     def do_startup(self) -> None:
@@ -154,6 +156,10 @@ class HostDeckApplication(Adw.Application):
     def _screenshot_first_tick(self) -> bool:
         if self.window is not None and self._page:
             self.window.show_page(self._page)
+            if self._dialog == "new-site":
+                page = self.window._pages.get("sites")
+                if page is not None and hasattr(page, "open_editor"):
+                    page.open_editor()
             # Laisse le temps au tableau de bord ou au journal de se rafraîchir.
             GLib.timeout_add(1500, self._take_screenshot)
         else:
@@ -165,7 +171,13 @@ class HostDeckApplication(Adw.Application):
         try:
             if self.window is None or not target:
                 raise RuntimeError("fenêtre absente")
-            capture_widget(self.window, target)
+            widget = self.window
+            if self._dialog == "new-site":
+                page = self.window._pages.get("sites")
+                editor = getattr(page, "editor", None)
+                if editor is not None:
+                    widget = editor
+            capture_widget(widget, target)
         except Exception as exc:
             print(f"hostdeck: échec de la capture : {exc}", file=sys.stderr)
             self.quit()

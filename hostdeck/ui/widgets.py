@@ -22,6 +22,11 @@ ACTION_LABELS = {
     "webserver.switch": N_("Bascule de serveur web"),
     "firewall.open_web": N_("Ouverture des ports HTTP et HTTPS"),
     "backup.create": N_("Sauvegarde de configuration"),
+    "sites.apply": N_("Application d'un site"),
+    "sites.remove": N_("Suppression d'un site"),
+    "site.test": N_("Test de configuration"),
+    "php85.install": N_("Installation de PHP 8.5"),
+    "selinux.fcontext": N_("Étiquetage SELinux"),
 }
 
 ERROR_TITLES = {
@@ -42,6 +47,11 @@ ERROR_TITLES = {
     "invalid_params": N_("Paramètres invalides"),
     "unknown_action": N_("Action inconnue"),
     "unit_not_allowed": N_("Unité systemd non autorisée"),
+    "foreign_file": N_("Fichier non géré par HostDeck"),
+    "unknown_site": N_("Site inconnu"),
+    "reload_failed": N_("Le rechargement a échoué"),
+    "cert_failed": N_("Certificat impossible à créer"),
+    "write_failed": N_("L'écriture a échoué"),
     "internal_error": N_("Erreur interne"),
 }
 

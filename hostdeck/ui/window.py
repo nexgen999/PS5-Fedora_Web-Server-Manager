@@ -13,6 +13,7 @@ from hostdeck.engine.journal import Journal  # noqa: E402
 from hostdeck.engine.runner import Runner  # noqa: E402
 from hostdeck.i18n import N_, _  # noqa: E402
 from hostdeck.ui.pages.dashboard import DashboardPage  # noqa: E402
+from hostdeck.ui.pages.sites import SitesPage  # noqa: E402
 from hostdeck.ui.pages.journal import JournalPage  # noqa: E402
 from hostdeck.ui.pages.placeholder import create_placeholder_page  # noqa: E402
 from hostdeck.ui.pages.settings import SettingsPage  # noqa: E402
@@ -182,6 +183,8 @@ class HostDeckWindow(Adw.ApplicationWindow):
             return SettingsPage(self)
         if page_id == "server":
             return WebServerPage(self)
+        if page_id == "sites":
+            return SitesPage(self)
         return create_placeholder_page(icon_name=icon_name, description=_(description), step=step)
 
     # -- navigation -------------------------------------------------------

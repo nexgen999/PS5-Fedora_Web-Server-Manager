@@ -21,6 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--width", type=int, help="largeur de fenêtre pour cette session")
     parser.add_argument("--height", type=int, help="hauteur de fenêtre pour cette session")
     parser.add_argument("--screenshot", metavar="FICHIER.png", help="enregistre une capture de la fenêtre puis quitte")
+    parser.add_argument("--dialog", choices=("new-site",), help="ouvre un dialogue au démarrage (pour les captures)")
     return parser
 
 
@@ -42,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         page=args.page,
         width=args.width,
         height=args.height,
+        dialog=args.dialog,
     )
     return app.run([sys.argv[0]])
 
