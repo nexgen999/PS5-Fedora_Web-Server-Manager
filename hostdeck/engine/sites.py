@@ -1,0 +1,466 @@
+"""Sites web : validation, rendu des hôtes virtuels Apache/nginx et pools PHP-FPM.
+
+Ce module ne dépend ni de GTK ni de l'assistant : il fabrique les fichiers de
+configuration à partir d'un site décrit par un simple dictionnaire. Le même
+rendu sert à l'aperçu dans l'interface et à l'écriture par l'assistant.
+"""
+
+from __future__ import annotations
+
+import json
+import posixpath
+import re
+from pathlib import Path
+
+from hostdeck.core.paths import SITES_DEFAULT_ROOT, Paths
+from hostdeck.engine.webserver import WEB_SERVER_IDS, WEB_SERVERS, WEB_UNITS
+
+GENERATED_VHOST_HEADER = "# Généré par HostDeck"
+GENERATED_POOL_HEADER = "; Généré par HostDeck"
+GENERATED_META_MARKER = "hostdeck-site"
+
+# Version PHP disponible à l'étape 3 (l'étape 4 ajoutera les versions Remi).
+PHP_85 = "8.5"
+PHP_CHOICES = ("none", PHP_85)
+PHP_PACKAGES: dict[str, tuple[str, ...]] = {
+    PHP_85: (
+        "php-cli",
+        "php-fpm",
+        "php-mbstring",
+        "php-xml",
+        "php-gd",
+        "php-mysqlnd",
+        "php-opcache",
+        "php-curl",
+        "php-zip",
+        "php-intl",
+        "php-bcmath",
+    ),
+}
+PHP_FPM_UNIT = "php-fpm"
+POOL_CHOICES = ("site", "shared")
+CERT_CHOICES = ("none", "selfsigned")
+SHARED_POOL_SOCKET = "/run/php-fpm/hostdeck-shared.sock"
+SITE_POOL_SOCKET_DIR = "/run/php-fpm"
+
+MAX_DOMAINS = 50
+SELINUX_CONTENT_TYPE = "httpd_sys_content_t"
+
+NAME_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$")
+DOMAIN_RE = re.compile(
+    r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$"
+)
+DOCROOT_RE = re.compile(r"^/[A-Za-z0-9._/-]+$")
+RESERVED_PREFIXES = (
+    "/etc",
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/boot",
+    "/dev",
+    "/proc",
+    "/sys",
+    "/run",
+    "/root",
+    "/var/lib",
+    "/var/log",
+    "/var/run",
+)
+
+
+class SiteValidationError(ValueError):
+    """Valeur de site refusée ; le message est lisible par l'utilisateur."""
+
+
+def validate_name(value: object) -> str:
+    if not isinstance(value, str):
+        raise SiteValidationError("Nom de site invalide.")
+    name = value.strip().lower()
+    if not name or len(name) > 32 or not NAME_RE.match(name):
+        raise SiteValidationError(
+            "Nom de site invalide : lettres minuscules, chiffres et tirets (32 caractères au plus)."
+        )
+    return name
+
+
+def normalize_domains(value: object) -> list[str]:
+    if isinstance(value, str):
+        parts = value.replace("\n", ",").split(",")
+    elif isinstance(value, (list, tuple)):
+        parts = [str(item) for item in value]
+    else:
+        raise SiteValidationError("Au moins un domaine est requis.")
+    domains: list[str] = []
+    for raw in parts:
+        domain = raw.strip().lower().rstrip(".")
+        if not domain:
+            continue
+        if not DOMAIN_RE.match(domain):
+            raise SiteValidationError(f"Domaine invalide : {raw.strip() or '(vide)'}.")
+        if domain not in domains:
+            domains.append(domain)
+    if not domains:
+        raise SiteValidationError("Au moins un domaine est requis.")
+    if len(domains) > MAX_DOMAINS:
+        raise SiteValidationError(f"Trop de domaines (maximum {MAX_DOMAINS}).")
+    return domains
+
+
+def validate_docroot(value: object, name: str) -> str:
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return str(SITES_DEFAULT_ROOT / name)
+    if not isinstance(value, str):
+        raise SiteValidationError("Dossier racine invalide.")
+    raw = value.strip()
+    if "\0" in raw or not raw.startswith("/"):
+        raise SiteValidationError("Le dossier racine doit être un chemin absolu.")
+    if ".." in raw.split("/"):
+        raise SiteValidationError("Le dossier racine ne doit pas contenir « .. ».")
+    if not DOCROOT_RE.match(raw):
+        raise SiteValidationError(
+            "Le dossier racine ne doit contenir que des lettres, chiffres, « . », « _ », « - » et « / »."
+        )
+    path = posixpath.normpath(raw)
+    if path == "/" or path == str(SITES_DEFAULT_ROOT):
+        raise SiteValidationError("Dossier racine trop général.")
+    for prefix in RESERVED_PREFIXES:
+        if path == prefix or path.startswith(prefix + "/"):
+            raise SiteValidationError(f"Dossier racine interdit : {prefix} est réservé au système.")
+    if len(path) > 255:
+        raise SiteValidationError("Dossier racine trop long.")
+    return path
+
+
+def normalize_site(params: dict) -> dict:
+    """Valide et normalise la description d'un site (sans effet de bord)."""
+    name = validate_name(params.get("name"))
+    domains = normalize_domains(params.get("domains"))
+    docroot = validate_docroot(params.get("docroot"), name)
+    server = params.get("server")
+    if server not in WEB_SERVER_IDS:
+        raise SiteValidationError("Serveur web invalide.")
+    php = params.get("php", "none")
+    if php in (None, "", "none"):
+        php = "none"
+    if php not in PHP_CHOICES:
+        raise SiteValidationError("Version de PHP invalide.")
+    php_pool = params.get("php_pool", "site")
+    if php_pool not in POOL_CHOICES:
+        raise SiteValidationError("Type de pool PHP invalide.")
+    cert = params.get("cert", "none")
+    if cert not in CERT_CHOICES:
+        raise SiteValidationError("Type de certificat invalide.")
+    redirect_value = params.get("redirect_https", False)
+    if not isinstance(redirect_value, bool):
+        raise SiteValidationError("Paramètre de redirection invalide.")
+    if redirect_value and cert == "none":
+        raise SiteValidationError(
+            "La redirection HTTP vers HTTPS demande un certificat (auto-signé au minimum)."
+        )
+    enabled_value = params.get("enabled", True)
+    if not isinstance(enabled_value, bool):
+        raise SiteValidationError("Paramètre d'activation invalide.")
+    return {
+        "name": name,
+        "domains": domains,
+        "docroot": docroot,
+        "server": server,
+        "php": php,
+        "php_pool": php_pool,
+        "redirect_https": redirect_value,
+        "cert": cert,
+        "enabled": enabled_value,
+    }
+
+
+# -- emplacements ----------------------------------------------------------
+
+
+def vhost_paths(name: str) -> dict[str, dict[str, str]]:
+    """Chemins des fichiers de conf (actif et désactivé) pour chaque serveur."""
+    return {
+        "apache": {
+            "enabled": f"/etc/httpd/conf.d/hostdeck-{name}.conf",
+            "disabled": f"/etc/httpd/conf.d/hostdeck-{name}.conf.disabled",
+        },
+        "nginx": {
+            "enabled": f"/etc/nginx/conf.d/hostdeck-{name}.conf",
+            "disabled": f"/etc/nginx/conf.d/hostdeck-{name}.conf.disabled",
+        },
+    }
+
+
+def pool_file(name: str = "", shared: bool = False) -> str:
+    if shared:
+        return "/etc/php-fpm.d/hostdeck-shared.conf"
+    return f"/etc/php-fpm.d/hostdeck-{name}.conf"
+
+
+def meta_name(name: str) -> str:
+    return f"{name}.json"
+
+
+def site_socket(site: dict) -> str:
+    if site.get("php") == "none":
+        return ""
+    if site.get("php_pool") == "shared":
+        return SHARED_POOL_SOCKET
+    return f"{SITE_POOL_SOCKET_DIR}/hostdeck-{site['name']}.sock"
+
+
+def cert_paths(name: str) -> tuple[str, str]:
+    return (
+        f"/etc/pki/tls/certs/hostdeck-{name}.crt",
+        f"/etc/pki/tls/private/hostdeck-{name}.key",
+    )
+
+
+def meta_path(paths: Paths, name: str) -> Path:
+    return paths.sites_dir / meta_name(name)
+
+
+def selinux_fcontext_pattern(docroot: str) -> str:
+    return f"{docroot}(/.*)?"
+
+
+# -- rendu des fichiers ----------------------------------------------------
+
+
+def _summary_line(site: dict) -> str:
+    server_label = WEB_SERVERS[site["server"]]["short"]
+    php_label = "aucun" if site["php"] == "none" else f"PHP {site['php']} (pool {site['php_pool']})"
+    if site["cert"] == "selfsigned":
+        https_label = "auto-signé"
+    else:
+        https_label = "aucun"
+    return (
+        f"{GENERATED_VHOST_HEADER}\n"
+        f"# Site : {site['name']} — serveur : {server_label} — PHP : {php_label} — HTTPS : {https_label}\n"
+    )
+
+
+def _apache_php_block(site: dict) -> str:
+    if site["php"] == "none":
+        return ""
+    socket = site_socket(site)
+    return (
+        "    <FilesMatch \"\\.php$\">\n"
+        f"        SetHandler \"proxy:unix:{socket}|fcgi://localhost\"\n"
+        "    </FilesMatch>\n"
+    )
+
+
+def _apache_body(site: dict) -> str:
+    lines = [
+        f"    ServerName {site['domains'][0]}",
+    ]
+    if len(site["domains"]) > 1:
+        lines.append("    ServerAlias " + " ".join(site["domains"][1:]))
+    lines += [
+        f"    DocumentRoot \"{site['docroot']}\"",
+        "",
+        f"    <Directory \"{site['docroot']}\">",
+        "        Options -Indexes +FollowSymLinks",
+        "        AllowOverride All",
+        "        Require all granted",
+        "    </Directory>",
+        "",
+    ]
+    lines.append(_apache_php_block(site))
+    return "\n".join(line for line in lines if line is not None).rstrip() + "\n"
+
+
+def render_apache_vhost(site: dict) -> str:
+    out = [_summary_line(site)]
+    out.append("<VirtualHost *:80>\n")
+    if site["cert"] != "none" and site["redirect_https"]:
+        out.append(
+            f"    Redirect permanent / https://{site['domains'][0]}/\n"
+        )
+    out.append(_apache_body(site))
+    out.append("</VirtualHost>\n")
+
+    if site["cert"] != "none":
+        cert_file, key_file = cert_paths(site["name"])
+        out.append("\n<VirtualHost *:443>\n")
+        out.append(_apache_body(site))
+        out.append("    SSLEngine on\n")
+        out.append(f"    SSLCertificateFile {cert_file}\n")
+        out.append(f"    SSLCertificateKeyFile {key_file}\n")
+        out.append("</VirtualHost>\n")
+    return "".join(out)
+
+
+def _nginx_php_block(site: dict) -> str:
+    if site["php"] == "none":
+        return ""
+    socket = site_socket(site)
+    return (
+        "    location ~ \\.php$ {\n"
+        "        try_files $uri =404;\n"
+        f"        fastcgi_pass unix:{socket};\n"
+        "        include fastcgi_params;\n"
+        "        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;\n"
+        "        fastcgi_param PATH_INFO $fastcgi_path_info;\n"
+        "    }\n"
+    )
+
+
+def _nginx_server(site: dict, *, ssl: bool, redirect: bool) -> str:
+    listen = "    listen 443 ssl;\n    listen [::]:443 ssl;\n" if ssl else "    listen 80;\n    listen [::]:80;\n"
+    lines = ["server {", listen.rstrip("\n")]
+    lines.append("    server_name " + " ".join(site["domains"]) + ";")
+    if ssl:
+        cert_file, key_file = cert_paths(site["name"])
+        lines.append(f"    ssl_certificate {cert_file};")
+        lines.append(f"    ssl_certificate_key {key_file};")
+    if redirect:
+        lines.append("    return 301 https://$host$request_uri;")
+        lines.append("}")
+        return "\n".join(lines) + "\n"
+    lines += [
+        f"    root {site['docroot']};",
+        "    index index.php index.html index.htm;",
+        "",
+        "    location / {",
+        "        try_files $uri $uri/ =404;",
+        "    }",
+        "",
+    ]
+    php_block = _nginx_php_block(site)
+    if php_block:
+        lines.append(php_block.rstrip("\n"))
+        lines.append("")
+    lines += [
+        "    location ~ /\\.(?!well-known) {",
+        "        deny all;",
+        "    }",
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def render_nginx_vhost(site: dict) -> str:
+    out = [_summary_line(site)]
+    has_https = site["cert"] != "none"
+    redirect = has_https and site["redirect_https"]
+    out.append(_nginx_server(site, ssl=False, redirect=redirect))
+    if has_https:
+        out.append("\n")
+        out.append(_nginx_server(site, ssl=True, redirect=False))
+    return "".join(out)
+
+
+def render_vhost(site: dict) -> str:
+    if site["server"] == "apache":
+        return render_apache_vhost(site)
+    return render_nginx_vhost(site)
+
+
+def render_pool(site: dict, *, shared: bool = False) -> str:
+    """Pool PHP-FPM : un par site (socket dédié) ou un pool partagé."""
+    server = site["server"]
+    if shared:
+        pool_name = "hostdeck-shared"
+        socket = SHARED_POOL_SOCKET
+        label = f"pool partagé (PHP {site['php']})"
+        error_log = "/var/log/php-fpm/hostdeck-shared-error.log"
+    else:
+        pool_name = f"hostdeck-{site['name']}"
+        socket = f"{SITE_POOL_SOCKET_DIR}/hostdeck-{site['name']}.sock"
+        label = f"site {site['name']} (PHP {site['php']})"
+        error_log = f"/var/log/php-fpm/hostdeck-{site['name']}-error.log"
+    lines = [
+        GENERATED_POOL_HEADER,
+        f"; Pool PHP-FPM : {label}",
+        f"[{pool_name}]",
+        "user = apache",
+        "group = apache",
+        f"listen = {socket}",
+        "listen.owner = apache",
+        "listen.group = apache",
+        "listen.mode = 0660",
+    ]
+    if server == "nginx":
+        lines.append("listen.acl_users = apache,nginx")
+    lines += [
+        "pm = dynamic",
+        "pm.max_children = 5",
+        "pm.start_servers = 1",
+        "pm.min_spare_servers = 1",
+        "pm.max_spare_servers = 2",
+        f"php_admin_value[error_log] = {error_log}",
+        "php_admin_flag[log_errors] = on",
+        "catch_workers_output = yes",
+        "security.limit_extensions = .php",
+        "php_admin_value[memory_limit] = 128M",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def has_generated_header(text: str, *, pool: bool = False) -> bool:
+    header = GENERATED_POOL_HEADER if pool else GENERATED_VHOST_HEADER
+    first = (text or "").splitlines()[0].strip() if (text or "").strip() else ""
+    return first == header
+
+
+def render_meta(site: dict) -> str:
+    payload = {"hostdeck_site": GENERATED_META_MARKER, **site}
+    return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def site_url(site: dict) -> str:
+    scheme = "https" if site.get("cert") != "none" else "http"
+    domain = site["domains"][0]
+    if scheme == "http" and site.get("redirect_https"):
+        scheme = "https"
+    return f"{scheme}://{domain}/"
+
+
+# -- lecture pour l'interface ----------------------------------------------
+
+
+DEFAULT_FIREWALL = {"installed": False, "running": False, "http": None, "https": None}
+
+
+def collect_sites(paths: Paths, runner) -> dict:
+    """Interroge l'assistant et systemd pour la page Sites. Ne lève jamais."""
+    warnings: list[str] = []
+    list_result = runner.call("sites.list")
+    if list_result.ok:
+        sites = list_result.data.get("sites", [])
+        php_installed = bool(list_result.data.get("php85_installed"))
+        readable = bool(list_result.data.get("readable", True))
+        if not readable:
+            warnings.append("sites_unreadable")
+    else:
+        sites = []
+        php_installed = False
+        warnings.append("sites_list_failed")
+
+    status_result = runner.call(
+        "systemd.status", {"units": ["httpd", "nginx", PHP_FPM_UNIT]}
+    )
+    systemd_available = bool(status_result.data.get("systemd")) if status_result.ok else False
+    units = status_result.data.get("units", {}) if status_result.ok else {}
+    if not status_result.ok:
+        warnings.append("systemd_status_failed")
+    active: list[str] = []
+    for server_id in WEB_SERVER_IDS:
+        unit = WEB_SERVERS[server_id]["unit"]
+        state = units.get(unit) or {}
+        if state.get("installed") and state.get("active") == "active":
+            active.append(server_id)
+    php_state = units.get(PHP_FPM_UNIT) or {}
+    return {
+        "sites": sites,
+        "systemd": systemd_available,
+        "units": units,
+        "active": active,
+        "php85_installed": php_installed,
+        "php_fpm_active": bool(php_state.get("active") == "active"),
+        "warnings": warnings,
+    }
