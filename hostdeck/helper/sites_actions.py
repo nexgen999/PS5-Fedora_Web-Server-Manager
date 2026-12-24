@@ -13,7 +13,9 @@ import os
 import tempfile
 from pathlib import Path
 
+from hostdeck.engine import php as php_mod
 from hostdeck.engine import system as system_mod
+from hostdeck.engine.php import PHP_VERSIONS, load_stored_tuning, php_spec
 from hostdeck.engine.sites import (
     GENERATED_META_MARKER,
     PHP_85,
@@ -77,14 +79,13 @@ def _ctx(context: dict) -> dict:
     }
 
 
-def _php_binary(which) -> str | None:
-    found = which("php-fpm")
+def _php_binary(which, version: str = PHP_85) -> str | None:
+    """Binaire php-fpm de la version demandée (système ou paquet Remi parallèle)."""
+    spec = php_spec(version)
+    found = which(spec["fpm"])
     if found:
         return found
-    for candidate in PHP_BINARIES:
-        if candidate == "php-fpm" and Path(PHP_DEFAULT_PATH).is_file():
-            return PHP_DEFAULT_PATH
-    return None
+    return spec["fpm_path"] if Path(spec["fpm_path"]).is_file() else None
 
 
 def _full(root: Path, absolute: str) -> Path:
@@ -164,9 +165,12 @@ def _log_failure(context: dict, action: str, params: dict, command: str, code: s
 
 def _apply_selinux(docroot: str, root: Path, run, which) -> dict:
     """Applique semanage fcontext + restorecon. Ne lève pas : retourne l'état."""
-    result = {"applied": False, "warnings": [], "commands": [], "detail": ""}
+    result = {"applied": False, "warnings": [], "commands": [], "detail": "", "reason": ""}
     if system_mod.selinux_state(root) is None:
+        # SELinux est désactivé (getenforce -> Disabled) : on saute proprement,
+        # sans réclamer policycoreutils ni semanage.
         result["warnings"].append("selinux_disabled")
+        result["reason"] = "selinux_disabled"
         return result
     pattern = selinux_fcontext_pattern(docroot)
     semanage = which("semanage") or ("/usr/sbin/semanage" if Path("/usr/sbin/semanage").is_file() else None)
@@ -324,10 +328,14 @@ def _sites_list(context: dict) -> dict:
             site["socket"] = site_socket(site)
             site["pool_exists"] = _full(root, pool_rel).exists()
         out.append(site)
+    installed_versions = {version: _php_binary(which, version) is not None for version in PHP_VERSIONS}
+    selinux = system_mod.selinux_state(root)
     return {
         "sites": out,
         "readable": readable,
-        "php85_installed": _php_binary(which) is not None,
+        "php85_installed": installed_versions[PHP_85],
+        "php_versions": installed_versions,
+        "selinux": selinux if selinux is not None else "disabled",
     }
 
 
@@ -351,12 +359,14 @@ def _sites_apply(params: dict, context: dict) -> dict:
     if binary is None:
         raise ActionError("not_installed", f"{spec['label']} n'est pas installé.")
     php_needed = site["php"] != "none"
-    php_binary = _php_binary(which) if php_needed else None
+    php_version = site["php"] if php_needed else None
+    php_binary = _php_binary(which, php_version) if php_needed else None
     if php_needed and php_binary is None:
         raise ActionError(
             "not_installed",
-            "PHP-FPM 8.5 n'est pas installé. Installez-le depuis la page Sites avant d'activer PHP.",
+            f"PHP {php_version} n'est pas installé. Installe-le depuis la page PHP avant d'activer PHP pour ce site.",
         )
+    php_spec_cur = php_spec(php_version) if php_needed else None
     log_params = {
         "name": name,
         "server": server,
@@ -397,24 +407,30 @@ def _sites_apply(params: dict, context: dict) -> dict:
             if owned is not None:
                 plan[rel] = None
 
+        # Anciens pools HostDeck du site, toutes versions PHP confondues.
+        old_pools = [pool_file(name, version=version) for version in PHP_VERSIONS]
         if php_needed:
+            tuning = load_stored_tuning(paths, php_version)
             if site["php_pool"] == "shared":
-                shared_rel = pool_file(shared=True)
+                shared_rel = pool_file(shared=True, version=php_version)
                 _owned_file(root, shared_rel, pool=True)
-                plan[shared_rel] = render_pool(site, shared=True)
+                plan[shared_rel] = render_pool(site, shared=True, tuning=tuning)
                 pool_written = True
-                own_rel = pool_file(name)
+                own_rel = pool_file(name, version=php_version)
                 if _owned_file(root, own_rel, pool=True) is not None:
                     plan[own_rel] = None
             else:
-                own_rel = pool_file(name)
+                own_rel = pool_file(name, version=php_version)
                 _owned_file(root, own_rel, pool=True)
-                plan[own_rel] = render_pool(site, shared=False)
+                plan[own_rel] = render_pool(site, shared=False, tuning=tuning)
                 pool_written = True
+            for rel in old_pools:
+                if rel != own_rel and rel not in plan and _owned_file(root, rel, pool=True) is not None:
+                    plan[rel] = None
         else:
-            own_rel = pool_file(name)
-            if _owned_file(root, own_rel, pool=True) is not None:
-                plan[own_rel] = None
+            for rel in old_pools:
+                if rel not in plan and _owned_file(root, rel, pool=True) is not None:
+                    plan[rel] = None
     except ActionError:
         raise
     except OSError as exc:
@@ -474,6 +490,8 @@ def _sites_apply(params: dict, context: dict) -> dict:
         selinux = _apply_selinux(site["docroot"], root, run, which)
         warnings.extend(selinux["warnings"])
         commands.extend(selinux["commands"])
+        if selinux.get("reason") == "selinux_disabled":
+            commands.append("SELinux désactivé : étiquetage ignoré")
 
         # 6) Tests de configuration : PHP-FPM puis serveur web.
         test_output = ""
@@ -514,16 +532,17 @@ def _sites_apply(params: dict, context: dict) -> dict:
         else:
             warnings.append("server_inactive")
 
-        if pool_written and php_binary is not None:
-            if _is_active("php-fpm", run):
-                php_reload = run(["systemctl", "reload-or-restart", "php-fpm"], timeout=60)
+        if pool_written and php_binary is not None and php_spec_cur is not None:
+            php_unit = php_spec_cur["unit"]
+            if _is_active(php_unit, run):
+                php_reload = run(["systemctl", "reload-or-restart", php_unit], timeout=60)
                 if php_reload.returncode != 0:
                     rollback()
                     detail = php_reload.stderr.strip() or f"code {php_reload.returncode}"
-                    message = f"Le rechargement de PHP-FPM a échoué : {detail}. La configuration précédente a été remise."
+                    message = f"Le rechargement de {php_unit} a échoué : {detail}. La configuration précédente a été remise."
                     _log_failure(context, action, log_params, "; ".join(commands), "reload_failed", message, php_reload.duration_ms)
                     raise ActionError("reload_failed", message)
-                commands.append("systemctl reload-or-restart php-fpm")
+                commands.append(f"systemctl reload-or-restart {php_unit}")
             else:
                 warnings.append("php_fpm_inactive")
     except ActionError:
@@ -545,7 +564,14 @@ def _sites_apply(params: dict, context: dict) -> dict:
     return {
         "site": site,
         "conf_path": target_rel,
-        "pool_path": next((rel for rel, content in plan.items() if content is not None and rel.startswith("/etc/php-fpm.d/")), None),
+        "pool_path": next(
+            (
+                rel
+                for rel, content in plan.items()
+                if content is not None and php_spec_cur is not None and rel.startswith(php_spec_cur["pool_dir"] + "/")
+            ),
+            None,
+        ),
         "backup": backup["backup"],
         "warnings": warnings,
         "test_output": test_output or output,
@@ -590,7 +616,8 @@ def _sites_remove(params: dict, context: dict) -> dict:
     for srv in ("apache", "nginx"):
         for state in ("enabled", "disabled"):
             candidates.append((vhost_paths(name)[srv][state], False))
-    candidates.append((pool_file(name), True))
+    for version in PHP_VERSIONS:
+        candidates.append((pool_file(name, version=version), True))
     targets: list[Path] = []
     removed: list[str] = []
     try:
