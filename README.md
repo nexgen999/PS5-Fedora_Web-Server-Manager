@@ -8,7 +8,7 @@ L'interface est disponible en français et en anglais.
 
 Le projet est autonome. Le dépôt GitHub est `nexgen999/PS5-Fedora_Web-Server-Manager`.
 
-## État actuel : étapes 0, 1 et 2 livrées
+## État actuel : étapes 0 à 3 livrées
 
 - **Étape 0 — squelette** : fenêtre libadwaita avec barre latérale et 12 pages, traductions FR/EN, préférences utilisateur, page À propos, icône, fichier `.desktop`, build Meson, captures de test.
 - **Étape 1 — moteur** : couche moteur sans GTK, assistant privilégié lancé par polkit (`pkexec`), journal des commandes (JSONL), tableau de bord **en lecture seule**, page Journal avec filtre et export, page Réglages avec changement de langue immédiat.
@@ -19,13 +19,21 @@ Le projet est autonome. Le dépôt GitHub est `nexgen999/PS5-Fedora_Web-Server-M
   - basculer proprement d'un serveur à l'autre : test de la configuration cible, sauvegarde dans `/etc/hostdeck/backups/webserver-…`, arrêt/désactivation de l'ancien, activation/démarrage du nouveau, et **retour automatique** à l'ancien serveur si le démarrage échoue ;
   - ouvrir les ports 80 et 443 dans firewalld (`--permanent --add-service=http/https`, `--reload`) avec état actuel des ports ;
   - lister les dernières sauvegardes de configuration (10 conservées par type).
-  Les sites et leurs fichiers ne sont pas convertis lors de la bascule : c'est prévu à l'étape 3.
+  La bascule de serveur web ne convertit pas les sites existants : chaque site a son serveur cible, modifiable depuis la page Sites.
+- **Étape 3 — sites et PHP 8.5** : page **Sites** :
+  - liste des sites (nom, domaines, serveur, version PHP, actif/inactif, HTTPS) avec les actions **Modifier**, **Activer/Désactiver**, **Tester la configuration**, **Ouvrir dans le navigateur**, **Copier l'URL**, **Supprimer** ;
+  - bouton **Nouveau site** : formulaire guidé (nom, domaines et alias, dossier racine avec bouton Parcourir, serveur cible qui suit le serveur actif, version PHP ou aucun, pool par site ou partagé, redirection HTTP → HTTPS, certificat aucun ou auto-signé) et **aperçu complet du fichier de configuration avant validation** ;
+  - génération des hôtes virtuels **Apache et nginx**, un fichier par site (`/etc/httpd/conf.d/hostdeck-<nom>.conf` ou `/etc/nginx/conf.d/hostdeck-<nom>.conf`), en-tête « Généré par HostDeck » ; un fichier sans cet en-tête n'est **jamais écrasé ni supprimé** ;
+  - désactivation par renommage en `.disabled` (les fichiers du site restent en place) ;
+  - **PHP-FPM 8.5** : installation de `php-cli`, `php-fpm` et des extensions utiles (`php-mbstring`, `php-xml`, `php-gd`, `php-mysqlnd`, `php-opcache`, `php-curl`, `php-zip`, `php-intl`, `php-bcmath`), pool par site avec socket dédié `/run/php-fpm/hostdeck-<nom>.sock` ou pool partagé `/run/php-fpm/hostdeck-shared.sock`, `listen.acl_users = apache,nginx` quand le site cible nginx ;
+  - dossier racine par défaut `/srv/www/hostdeck/<nom>` créé en 0755 (jamais 0777), étiquetage **SELinux** avec `semanage fcontext -a -t httpd_sys_content_t` puis `restorecon -R` (action `selinux.fcontext` séparée aussi) ;
+  - cycle systématique : aperçu → confirmation → sauvegarde `/etc/hostdeck/backups/sites-…` → écriture atomique → `php-fpm -t` puis `httpd -t` / `nginx -t` → rechargement (`systemctl reload`, `systemctl reload-or-restart php-fpm`) → **annulation** (fichiers remis dans leur état précédent) si un test ou le rechargement échoue → journal.
+  Le pare-feu est déjà couvert à l'étape 2 (ports 80 et 443).
 
 Les autres pages affichent « Page en préparation » avec l'étape prévue :
 
 | Étape | Contenu |
 |---|---|
-| 3 | Sites : hôtes virtuels, dossiers `/srv/www/hostdeck/<nom>`, PHP 8.5, HTTPS |
 | 4 | PHP 8.3 / 8.4 / 8.5 / 8.6 en parallèle (Remi), extensions, pools, réglages |
 | 5 | MariaDB : bases, utilisateurs, mots de passe générés |
 | 6 | Accès et domaines : DDNS changeip, Let's Encrypt, reverse proxy HTTPS |
@@ -44,7 +52,13 @@ Les autres pages affichent « Page en préparation » avec l'étape prévue :
 | `webserver.install` | oui | `dnf install -y` des paquets du serveur, test de conf, activation si aucun autre serveur n'est actif |
 | `webserver.switch` | oui | sauvegarde, test, arrêt de la source, démarrage de la cible, annulation si échec |
 | `firewall.open_web` | oui | ouverture de `http` et `https` dans firewalld |
-| `backup.create` | oui | copie de `/etc/httpd/conf/httpd.conf`, `/etc/httpd/conf.d`, `/etc/nginx/nginx.conf`, `/etc/nginx/conf.d`, `/etc/hostdeck/settings.json` |
+| `backup.create` | oui | copie de `/etc/httpd/conf/httpd.conf`, `/etc/httpd/conf.d`, `/etc/nginx/nginx.conf`, `/etc/nginx/conf.d`, `/etc/hostdeck/settings.json` (ou `conf.d` + `/etc/php-fpm.d` pour le type `sites`) |
+| `sites.list` | non | liste les sites depuis `/etc/hostdeck/sites/*.json` et indique si PHP-FPM 8.5 est installé |
+| `sites.apply` | oui | crée, modifie, active ou désactive un site : sauvegarde, dossier racine 0755, certificat auto-signé (`openssl`), SELinux, écriture atomique de la conf et du pool PHP-FPM, tests, rechargement, annulation si échec |
+| `sites.remove` | oui | sauvegarde puis supprime la conf, le pool et les métadonnées du site (le dossier racine est conservé), test, rechargement, annulation si échec |
+| `site.test` | oui | `httpd -t` ou `nginx -t` pour un site (d'après ses métadonnées) |
+| `php85.install` | oui | `dnf install -y php-cli php-fpm` + extensions utiles, `php-fpm -t`, `systemctl enable --now php-fpm` |
+| `selinux.fcontext` | oui | `semanage fcontext -a/-m -t httpd_sys_content_t` + `restorecon -R` sur un dossier de site |
 
 ## Captures
 
@@ -52,11 +66,14 @@ Les autres pages affichent « Page en préparation » avec l'étape prévue :
 - `captures/02-tableau-de-bord-demo.png` : aperçu avec données d'exemple (`--demo`), bandeau « Mode démo » visible.
 - `captures/03-journal-demo.png` : journal des commandes en mode démo.
 - `captures/04-reglages.png` : réglages (langue, chemins, à propos).
-- `captures/05-sites-en-preparation.png` : page d'une étape future.
+- `captures/05-sites-en-attente.png` : page d'une étape future (remplacée depuis par la vraie page Sites).
 - `captures/06-dashboard-en.png` : tableau de bord en anglais.
 - `captures/07-serveur-web-demo.png` : page Serveur web en mode démo (Apache actif, nginx installé, pare-feu, sauvegardes).
 - `captures/08-serveur-web-reel.png` : page Serveur web réelle dans le conteneur de test (sans systemd ni dnf).
 - `captures/09-serveur-web-demo-en.png` : page Serveur web en anglais.
+- `captures/10-sites-demo.png` : page Sites en mode démo (à générer avec `tools/screenshots.sh` sur une machine avec GTK4 : l'espace de développement sans GTK n'a pas pu produire les captures de l'étape 3).
+- `captures/11-sites-demo-en.png` : page Sites en anglais (idem).
+- `captures/12-site-formulaire.png` : formulaire « Nouveau site » avec aperçu du fichier de configuration (idem).
 
 ## Prérequis (Fedora)
 
@@ -108,7 +125,8 @@ Configuration future : `/etc/hostdeck/`, sauvegardes dans `/etc/hostdeck/backups
 ## Traductions
 
 Le français est la langue source. L'anglais est dans `po/en.po` (et `po/fr.po` reprend le français pour les relectures).
-Les fichiers `.mo` sont compilés sans `msgfmt` :
+Les traductions sont lues **directement depuis les fichiers texte `po/<langue>.po`** (compilés en mémoire au format gettext, voir `hostdeck/po.py`) : aucun fichier binaire `.mo` n'est versionné. `meson install` installe les `.po` dans `/usr/share/hostdeck/po`.
+Si un empaqueteur veut des `.mo`, le script reste disponible :
 
 ```bash
 python3 tools/compile_mo.py
@@ -122,7 +140,7 @@ Un test vérifie que chaque chaîne `_("…")` du code existe dans les deux `.po
 python3 -m unittest discover -s tests -v
 ```
 
-90 tests couvrent : journal (fusion, tri, secrets masqués, export), chemins et préférences, lecture système (os-release, mémoire, SELinux, systemd, firewalld), assistant (liste blanche d'actions, unités et verbes refusés, refus sans root, journalisation), appelant polkit (codes 126/127, réponses invalides), collecte du tableau de bord, serveur web (test de configuration, installation avec ou sans autre serveur actif, échecs dnf/test/démarrage, bascule avec sauvegarde, échecs et retour arrière, état activé/arrêté, pare-feu, sauvegardes et purge), traductions complètes.
+141 tests couvrent : journal (fusion, tri, secrets masqués, export), chemins et préférences, lecture système (os-release, mémoire, SELinux, systemd, firewalld), assistant (liste blanche d'actions, unités et verbes refusés, refus sans root, journalisation), appelant polkit (codes 126/127, réponses invalides), collecte du tableau de bord, serveur web (test de configuration, installation avec ou sans autre serveur actif, échecs dnf/test/démarrage, bascule avec sauvegarde, échecs et retour arrière, état activé/arrêté, pare-feu, sauvegardes et purge), sites (validation des noms, domaines et dossiers racine, rendu Apache et nginx avec PHP/HTTPS/redirection, pools PHP-FPM avec `listen.acl_users` pour nginx, création/modification/désactivation/suppression de site, refus d'écraser un fichier étranger, annulation sur échec de test ou de rechargement, SELinux `semanage`/`restorecon`, installation PHP 8.5, test de configuration de site, collecte et mode démo), traductions complètes.
 
 ## Limites connues et vérifications sur une vraie Fedora
 
@@ -135,7 +153,11 @@ L'espace de développement ne fournit ni systemd, ni polkit, ni root, ni SELinux
 - lecture du journal système `/var/log/hostdeck/commands.jsonl` par un utilisateur du groupe prévu (sinon un bandeau l'indique) ;
 - icônes Adwaita sur Fedora 45, taille de fenêtre et lisibilité ;
 - étape 2 : `dnf install -y httpd mod_ssl` / `nginx`, `httpd -t`, `nginx -t`, `systemctl enable --now`, `firewall-cmd --permanent --add-service=http/https` et le retour automatique en cas d'échec de démarrage ;
-- le bouton « Tester la configuration » et les actions système demandent les droits root via polkit (une seule fenêtre d'authentification, mémorisée quelques minutes par polkit).
+- le bouton « Tester la configuration » et les actions système demandent les droits root via polkit (une seule fenêtre d'authentification, mémorisée quelques minutes par polkit) ;
+- étape 3 : écriture réelle des hôtes virtuels et pools PHP-FPM, `httpd -t` / `nginx -t` sur les fichiers générés, `systemctl reload httpd|nginx`, `systemctl reload-or-restart php-fpm` ;
+- étape 3 : création du certificat auto-signé avec `openssl` (chemins `/etc/pki/tls/certs` et `/etc/pki/tls/private`), accès de nginx au socket PHP-FPM (`listen.acl_users`) et éventuel booléen SELinux `httpd_can_network_connect` à vérifier si nginx n'arrive pas à joindre le socket ;
+- étape 3 : `semanage fcontext` + `restorecon -R` sur `/srv/www/hostdeck/<nom>` (paquets `policycoreutils` et `policycoreutils-python-utils`), domaine dans le navigateur, ouverture réelle via `Gtk.UriLauncher`, copie dans le presse-papiers et boîte de dialogue « Parcourir » ;
+- étape 3 : les captures 10 à 12 de la page Sites et du formulaire n'ont pas pu être générées dans cet espace (GTK4/PyGObject absent) ; lancer `tools/screenshots.sh` sur Fedora pour les produire.
 
 ## Feuille de route détaillée
 
