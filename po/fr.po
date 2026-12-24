@@ -1198,6 +1198,7 @@ msgstr "Supprimer la base « {database} » ?"
 msgid "Une base avec un utilisateur dédié et un mot de passe généré (charset utf8mb4). Le mot de passe s'affiche une seule fois et est enregistré dans un fichier root en 0600 sous /etc/hostdeck/secrets/."
 msgstr "Une base avec un utilisateur dédié et un mot de passe généré (charset utf8mb4). Le mot de passe s'affiche une seule fois et est enregistré dans un fichier root en 0600 sous /etc/hostdeck/secrets/."
 
+
 msgid "Unité : mariadb.service · paquets : {packages}"
 msgstr "Unité : mariadb.service · paquets : {packages}"
 
@@ -2154,3 +2155,240 @@ msgstr "{value} Mo"
 
 msgid "Étapes de progression : {steps}"
 msgstr "Étapes de progression : {steps}"
+
+msgid " ; usermod -aG apache {login} ; chmod -R g+rwX {docroot}"
+msgstr " ; usermod -aG apache {login} ; chmod -R g+rwX {docroot}"
+
+msgid " ; écriture de /etc/hostdeck/ftp/users.txt et redémarrage de vsftpd"
+msgstr " ; écriture de /etc/hostdeck/ftp/users.txt et redémarrage de vsftpd"
+
+msgid " ; écriture de /etc/ssh/sshd_config.d/hostdeck-sftp.conf (internal-sftp, chroot), sshd -t et rechargement de sshd"
+msgstr " ; écriture de /etc/ssh/sshd_config.d/hostdeck-sftp.conf (internal-sftp, chroot), sshd -t et rechargement de sshd"
+
+msgid "Activer le service"
+msgstr "Activer le service"
+
+msgid "Aperçu de la configuration vsftpd générée avant validation."
+msgstr "Aperçu de la configuration vsftpd générée avant validation."
+
+msgid "Arrêt de vsftpd…"
+msgstr "Arrêt de vsftpd…"
+
+msgid "Arrêter le service"
+msgstr "Arrêter le service"
+
+msgid "Arrêter vsftpd ?"
+msgstr "Arrêter vsftpd ?"
+
+msgid "Aucun compte"
+msgstr "Aucun compte"
+
+msgid "Aucun site avec certificat"
+msgstr "Aucun site avec certificat"
+
+msgid "Bannière"
+msgstr "Bannière"
+
+msgid "Ce compte existe déjà"
+msgstr "Ce compte existe déjà"
+
+msgid "Changement de mot de passe FTP"
+msgstr "Changement de mot de passe FTP"
+
+msgid "Changement du mot de passe de {login}…"
+msgstr "Changement du mot de passe de {login}…"
+
+msgid "Changer"
+msgstr "Changer"
+
+msgid "Changer le mot de passe"
+msgstr "Changer le mot de passe"
+
+msgid "Changer le mot de passe de {login} ?"
+msgstr "Changer le mot de passe de {login} ?"
+
+msgid "Compte inconnu"
+msgstr "Compte inconnu"
+
+msgid "Compte {kind}"
+msgstr "Compte {kind}"
+
+msgid "Compte {kind} · site {site} · dossier {docroot}"
+msgstr "Compte {kind} · site {site} · dossier {docroot}"
+
+msgid "Compte {login} supprimé. Dossier conservé : {docroot}."
+msgstr "Compte {login} supprimé. Dossier conservé : {docroot}."
+
+msgid "Comptes FTP et SFTP"
+msgstr "Comptes FTP et SFTP"
+
+msgid "Configuration FTP"
+msgstr "Configuration FTP"
+
+msgid "Configuration FTP enregistrée"
+msgstr "Configuration FTP enregistrée"
+
+msgid "Connexions maximales par IP"
+msgstr "Connexions maximales par IP"
+
+msgid "Création d'un compte FTP"
+msgstr "Création d'un compte FTP"
+
+msgid "Création d'un compte SFTP"
+msgstr "Création d'un compte SFTP"
+
+msgid "Création du compte FTP…"
+msgstr "Création du compte FTP…"
+
+msgid "Création du compte SFTP…"
+msgstr "Création du compte SFTP…"
+
+msgid "Crée un compte avec le formulaire ci-dessous."
+msgstr "Crée un compte avec le formulaire ci-dessous."
+
+msgid "Créer le compte FTP"
+msgstr "Créer le compte FTP"
+
+msgid "Créer le compte FTP ?"
+msgstr "Créer le compte FTP ?"
+
+msgid "Créer le compte SFTP"
+msgstr "Créer le compte SFTP"
+
+msgid "Créer le compte SFTP ?"
+msgstr "Créer le compte SFTP ?"
+
+msgid "Créer un compte"
+msgstr "Créer un compte"
+
+msgid "Débit maximal par compte (Ko/s, 0 = illimité)"
+msgstr "Débit maximal par compte (Ko/s, 0 = illimité)"
+
+msgid "Démarrage de vsftpd…"
+msgstr "Démarrage de vsftpd…"
+
+msgid "Démarrer vsftpd ?"
+msgstr "Démarrer vsftpd ?"
+
+msgid "Enregistrement de la configuration FTP…"
+msgstr "Enregistrement de la configuration FTP…"
+
+msgid "Enregistrer la configuration"
+msgstr "Enregistrer la configuration"
+
+msgid "Enregistrer la configuration FTP ?"
+msgstr "Enregistrer la configuration FTP ?"
+
+msgid "HostDeck va exécuter systemctl start vsftpd. Le service FTP sera actif sur le port {port}."
+msgstr "HostDeck va exécuter systemctl start vsftpd. Le service FTP sera actif sur le port {port}."
+
+msgid "HostDeck va exécuter systemctl stop vsftpd. Les connexions FTP seront interrompues."
+msgstr "HostDeck va exécuter systemctl stop vsftpd. Les connexions FTP seront interrompues."
+
+msgid "Impossible de lire l'état FTP : {error}"
+msgstr "Impossible de lire l'état FTP : {error}"
+
+msgid "Impossible de lire l'état de vsftpd et des comptes."
+msgstr "Impossible de lire l'état de vsftpd et des comptes."
+
+msgid "Installation de vsftpd"
+msgstr "Installation de vsftpd"
+
+msgid "Installation de vsftpd…"
+msgstr "Installation de vsftpd…"
+
+msgid "Installer vsftpd"
+msgstr "Installer vsftpd"
+
+msgid "Installer vsftpd ?"
+msgstr "Installer vsftpd ?"
+
+msgid "Mot de passe de {login}"
+msgstr "Mot de passe de {login}"
+
+msgid "Nom du compte"
+msgstr "Nom du compte"
+
+msgid "Nouveau mot de passe — {login}"
+msgstr "Nouveau mot de passe — {login}"
+
+msgid "Port passif maximal"
+msgstr "Port passif maximal"
+
+msgid "Port passif minimal"
+msgstr "Port passif minimal"
+
+msgid "Ports passifs ouverts dans firewalld : {port}."
+msgstr "Ports passifs ouverts dans firewalld : {port}."
+
+msgid "Refuser les connexions non chiffrées (force_local_logins_ssl, force_local_data_ssl)"
+msgstr "Refuser les connexions non chiffrées (force_local_logins_ssl, force_local_data_ssl)"
+
+msgid "Renseigne le nom du compte et choisis un site."
+msgstr "Renseigne le nom du compte et choisis un site."
+
+msgid "Service FTP"
+msgstr "Service FTP"
+
+msgid "Service vsftpd"
+msgstr "Service vsftpd"
+
+msgid "Site dont le certificat sert au TLS"
+msgstr "Site dont le certificat sert au TLS"
+
+msgid "Site rattaché"
+msgstr "Site rattaché"
+
+msgid "Suppression d'un compte FTP"
+msgstr "Suppression d'un compte FTP"
+
+msgid "Suppression du compte {login}…"
+msgstr "Suppression du compte {login}…"
+
+msgid "Supprimer le compte {login} ?"
+msgstr "Supprimer le compte {login} ?"
+
+msgid "TLS explicite (ssl_enable)"
+msgstr "TLS explicite (ssl_enable)"
+
+msgid "compte système introuvable"
+msgstr "compte système introuvable"
+
+msgid "firewalld n'est pas actif : les ports passifs {port} ne sont pas ouverts."
+msgstr "firewalld n'est pas actif : les ports passifs {port} ne sont pas ouverts."
+
+msgid "lecture seule"
+msgstr "lecture seule"
+
+msgid "proftpd est présent : HostDeck reste sur vsftpd par défaut."
+msgstr "proftpd est présent : HostDeck reste sur vsftpd par défaut."
+
+msgid "sshd (SFTP, port 22)"
+msgstr "sshd (SFTP, port 22)"
+
+msgid "sshd n'est pas installé"
+msgstr "sshd n'est pas installé"
+
+msgid "vsftpd est arrêté."
+msgstr "vsftpd est arrêté."
+
+msgid "vsftpd est démarré."
+msgstr "vsftpd est démarré."
+
+msgid "vsftpd est installé : {version}."
+msgstr "vsftpd est installé : {version}."
+
+msgid "vsftpd fournit FTP. sshd fournit SFTP sur le port 22 ; le reste de sshd_config n'est jamais modifié."
+msgstr "vsftpd fournit FTP. sshd fournit SFTP sur le port 22 ; le reste de sshd_config n'est jamais modifié."
+
+msgid "vsftpd n'est pas installé"
+msgstr "vsftpd n'est pas installé"
+
+msgid "vsftpd n'était pas actif : la configuration sera appliquée au démarrage."
+msgstr "vsftpd n'était pas actif : la configuration sera appliquée au démarrage."
+
+msgid "Écriture autorisée (sinon lecture seule)"
+msgstr "Écriture autorisée (sinon lecture seule)"
+
+msgid "écriture autorisée"
+msgstr "écriture autorisée"
