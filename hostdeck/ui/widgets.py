@@ -63,6 +63,12 @@ ACTION_LABELS = {
     "containers.action": N_("Action sur un conteneur"),
     "containers.logs": N_("Lecture des journaux d'un conteneur"),
     "containers.remove_image": N_("Suppression d'une image Podman"),
+    "ftp.install": N_("Installation de vsftpd"),
+    "ftp.configure": N_("Configuration FTP"),
+    "ftp.account.create": N_("Création d'un compte FTP"),
+    "sftp.account.create": N_("Création d'un compte SFTP"),
+    "ftp.account.password": N_("Changement de mot de passe FTP"),
+    "ftp.account.remove": N_("Suppression d'un compte FTP"),
 }
 
 ERROR_TITLES = {
@@ -122,6 +128,9 @@ ERROR_TITLES = {
     "unknown_container": N_("Conteneur inconnu"),
     "unknown_image": N_("Image inconnue"),
     "image_in_use": N_("Image utilisée par un conteneur"),
+    "account_exists": N_("Ce compte existe déjà"),
+    "unknown_account": N_("Compte inconnu"),
+    "sshd_unavailable": N_("sshd n'est pas installé"),
     "internal_error": N_("Erreur interne"),
 }
 
