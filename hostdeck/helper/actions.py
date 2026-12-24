@@ -49,6 +49,11 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
         "etc/nginx/conf.d",
         "etc/hostdeck/settings.json",
     ),
+    "sites": (
+        "etc/httpd/conf.d",
+        "etc/nginx/conf.d",
+        "etc/php-fpm.d",
+    ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
 
@@ -63,4 +68,10 @@ ACTIONS: dict[str, ActionSpec] = {
     "firewall.open_web": ActionSpec("firewall.open_web", needs_root=True, privileged=True),
     "backup.list": ActionSpec("backup.list", needs_root=False, privileged=False),
     "backup.create": ActionSpec("backup.create", needs_root=True, privileged=True),
+    "sites.list": ActionSpec("sites.list", needs_root=False, privileged=False),
+    "sites.apply": ActionSpec("sites.apply", needs_root=True, privileged=True),
+    "sites.remove": ActionSpec("sites.remove", needs_root=True, privileged=True),
+    "site.test": ActionSpec("site.test", needs_root=True, privileged=True),
+    "php85.install": ActionSpec("php85.install", needs_root=True, privileged=True),
+    "selinux.fcontext": ActionSpec("selinux.fcontext", needs_root=True, privileged=True),
 }

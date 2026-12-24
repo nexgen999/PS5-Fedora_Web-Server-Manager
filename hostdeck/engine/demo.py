@@ -141,3 +141,52 @@ def demo_webserver(paths=None) -> dict:
         ],
         "warnings": [DEMO_WARNING],
     }
+
+
+def demo_sites(paths=None) -> dict:
+    sites = [
+        {
+            "name": "blog",
+            "domains": ["blog.example.org", "www.blog.example.org"],
+            "docroot": "/srv/www/hostdeck/blog",
+            "server": "apache",
+            "php": "8.5",
+            "php_pool": "site",
+            "redirect_https": True,
+            "cert": "selfsigned",
+            "enabled": True,
+            "conf_path": "/etc/httpd/conf.d/hostdeck-blog.conf",
+            "conf_exists": True,
+            "pool_path": "/etc/php-fpm.d/hostdeck-blog.conf",
+            "pool_exists": True,
+            "socket": "/run/php-fpm/hostdeck-blog.sock",
+            "meta_path": "/etc/hostdeck/sites/blog.json",
+        },
+        {
+            "name": "boutique",
+            "domains": ["boutique.example.org"],
+            "docroot": "/srv/www/hostdeck/boutique",
+            "server": "apache",
+            "php": "none",
+            "php_pool": "site",
+            "redirect_https": False,
+            "cert": "none",
+            "enabled": False,
+            "conf_path": "/etc/httpd/conf.d/hostdeck-boutique.conf.disabled",
+            "conf_exists": True,
+            "meta_path": "/etc/hostdeck/sites/boutique.json",
+        },
+    ]
+    return {
+        "sites": sites,
+        "systemd": True,
+        "units": {
+            "httpd": {"installed": True, "active": "active", "enabled": "enabled", "load": "loaded"},
+            "nginx": {"installed": True, "active": "inactive", "enabled": "disabled", "load": "loaded"},
+            "php-fpm": {"installed": True, "active": "active", "enabled": "enabled", "load": "loaded"},
+        },
+        "active": ["apache"],
+        "php85_installed": True,
+        "php_fpm_active": True,
+        "warnings": [DEMO_WARNING],
+    }
