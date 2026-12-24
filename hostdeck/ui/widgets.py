@@ -32,6 +32,14 @@ ACTION_LABELS = {
     "php.configure": N_("Réglages PHP"),
     "php.extensions.install": N_("Installation d'extensions PHP"),
     "php.test": N_("Test de configuration PHP"),
+    "db.list": N_("Lecture des bases de données"),
+    "db.install": N_("Installation de MariaDB"),
+    "db.start": N_("Démarrage de MariaDB"),
+    "db.harden": N_("Durcissement de MariaDB"),
+    "db.create": N_("Création d'une base de données"),
+    "db.dump": N_("Sauvegarde d'une base de données"),
+    "db.drop": N_("Suppression d'une base de données"),
+    "db.link": N_("Liaison d'une base à un site"),
 }
 
 ERROR_TITLES = {
@@ -58,6 +66,12 @@ ERROR_TITLES = {
     "cert_failed": N_("Certificat impossible à créer"),
     "write_failed": N_("L'écriture a échoué"),
     "repo_failed": N_("Le dépôt Remi n'a pas pu être installé"),
+    "mariadb_unavailable": N_("MariaDB n'est pas installé"),
+    "database_exists": N_("La base de données existe déjà"),
+    "user_exists": N_("L'utilisateur de base existe déjà"),
+    "unknown_database": N_("Base de données inconnue"),
+    "dump_failed": N_("La sauvegarde de la base a échoué"),
+    "verify_failed": N_("La vérification a échoué"),
     "internal_error": N_("Erreur interne"),
 }
 
