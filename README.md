@@ -53,7 +53,7 @@ Le projet est autonome. Le dépôt GitHub est `nexgen999/PS5-Fedora_Web-Server-M
   - **service automatique** : unités `hostdeck-ddns.service` (`Type=oneshot`, `ExecStart=/usr/libexec/hostdeck/hostdeck-helper ddns.update`) et `hostdeck-ddns.timer` (`OnUnitActiveSec=5min`, `Persistent=true`), activées par `systemctl daemon-reload` puis `systemctl enable --now hostdeck-ddns.timer` ; état installé/actif affiché, boutons Activer / Désactiver (suppression des unités) ;
   - section **Certificats** : installation de `certbot`, `python3-certbot-nginx` et `python3-certbot-apache`, minuteur `certbot-renew.timer` vérifié (état systemd et activation si besoin) ; obtention **Let's Encrypt** par site en mode `--webroot` avec le dossier `.well-known/acme-challenge` du site créé et servi sur le port 80, puis copie du `fullchain` et de la clé dans `/etc/pki/tls/` (clé 0600) et réécriture de l'hôte virtuel avec HTTPS par le cycle `sites.apply` (sauvegarde, test, rechargement, annulation) ;
   - **date d'expiration et jours restants** lus avec `openssl x509 -enddate -noout` pour chaque site (auto-signé ou Let's Encrypt), badge « À renouveler » à 30 jours ou moins, bouton **Renouveler** (`certbot renew --non-interactive`, recopie des certificats renouvelés et rechargement des serveurs actifs) ; si le DNS/DNSSEC ne résout pas ou si le port 80 est bloqué/inactif, un message clair donne la cause probable avant même d'appeler certbot, et les échecs certbot (timeout HTTP-01, NXDOMAIN/SERVFAIL/DNSSEC) sont classés de la même façon ;
-  - **reverse proxy** depuis la page **Sites** : bouton **Gérer les emplacements proxy** par site, emplacements `/api` → `http://127.0.0.1:8080` (cible validée : `http`/`https`, hôte, port 1 à 65535, chemin sans `..`, sans identifiants), option WebSocket, **aperçu du fichier de configuration complet avant validation** ; blocs générés pour Apache (`ProxyPreserveHost On`, `ProxyPass`/`ProxyPassReverse` avec `upgrade=websocket`, `RequestHeader` `X-Forwarded-For`, `X-Forwarded-Proto`, `Upgrade`, `Connection`) et nginx (`location /api`, `proxy_pass`, `proxy_http_version 1.1`, `Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`, `Upgrade`, `Connection \"upgrade\"`) ; action `proxy.save` avec le même cycle sauvegarde → écriture → test → rechargement → annulation ;
+  - **reverse proxy** depuis la page **Sites** : bouton **Gérer les emplacements proxy** par site, emplacements `/api` → `http://127.0.0.1:8080` (cible validée : `http`/`https`, hôte, port 1 à 65535, chemin sans `..`, sans identifiants), option WebSocket, **aperçu du fichier de configuration complet avant validation** ; blocs générés pour Apache (`ProxyPreserveHost On`, `ProxyPass`/`ProxyPassReverse` avec `upgrade=websocket`, `RequestHeader` `X-Forwarded-For`, `X-Forwarded-Proto`, `Upgrade`, `Connection`) et nginx (`location /api`, `proxy_pass`, `proxy_http_version 1.1`, `Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`, `Upgrade`, `Connection "upgrade"`) ; action `proxy.save` avec le même cycle sauvegarde → écriture → test → rechargement → annulation ;
   - mêmes règles : actions fermées sans shell, journal (mot de passe DDNS jamais journalisé), traductions FR/EN, tests unitaires.
 
 - **Étape 7 — WordPress et h5ai** :
@@ -100,7 +100,7 @@ Les autres pages affichent « Page en préparation » avec l'étape prévue :
 | `db.create` | oui | sauvegarde, SQL fixe `CREATE DATABASE … utf8mb4` + `CREATE USER … @localhost` + `GRANT`, secret 0600, vérification, annulation si échec |
 | `db.dump` | oui | `mariadb-dump` vers `/var/backups/hostdeck/<base>-<horodatage>.sql` (0600), taille renvoyée |
 | `db.drop` | oui | `mariadb-dump` obligatoire puis suppression de la base, de l'utilisateur et du secret, vérification, réinjection du dump si échec |
-| `db.link` | oui | lie une base à un site (ou délie avec `database: \"none\"`) dans `/etc/hostdeck/db/databases.json` et renvoie le bloc de configuration |
+| `db.link` | oui | lie une base à un site (ou délie avec `database: "none"`) dans `/etc/hostdeck/db/databases.json` et renvoie le bloc de configuration |
 | `ddns.list` | non | configuration DDNS sans le mot de passe, présence du secret, unités installées |
 | `ddns.save` | oui | valide la configuration, sauvegarde (`domains-…`), écrit `/etc/hostdeck/ddns/config.json` (0644) et `/etc/hostdeck/secrets/ddns.txt` (0600) |
 | `ddns.check` | oui | lit l'IP locale (`ip -4`), interroge l'URL de vérification avec `curl -K -` et compare (à jour / à corriger) |
@@ -193,7 +193,7 @@ Si un empaqueteur veut des `.mo`, le script reste disponible :
 python3 tools/compile_mo.py
 ```
 
-Un test vérifie que chaque chaîne `_(\"…\")` du code existe dans les deux `.po` avec une traduction non vide et les mêmes `{placeholders}`.
+Un test vérifie que chaque chaîne `_("…")` du code existe dans les deux `.po` avec une traduction non vide et les mêmes `{placeholders}`.
 
 ## Tests
 
