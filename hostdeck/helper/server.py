@@ -160,6 +160,10 @@ def execute(
         from hostdeck.helper import ftp_actions
 
         return ftp_actions.dispatch(action, params, context)
+    if action.startswith("mail."):
+        from hostdeck.helper import mail_actions
+
+        return mail_actions.dispatch(action, params, context)
     raise ActionError("unknown_action", f"Action inconnue : {action}")  # pragma: no cover
 
 
