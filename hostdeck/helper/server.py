@@ -132,10 +132,14 @@ def execute(
         return _backup_list(params, paths)
     if action == "backup.create":
         return _backup_create(params, paths, root)
-    if action.startswith("sites.") or action in ("site.test", "php85.install", "selinux.fcontext"):
+    if action.startswith("sites.") or action.startswith("proxy.") or action in ("site.test", "php85.install", "selinux.fcontext"):
         from hostdeck.helper import sites_actions
 
         return sites_actions.dispatch(action, params, context)
+    if action.startswith("ddns.") or action.startswith("cert."):
+        from hostdeck.helper import domain_actions
+
+        return domain_actions.dispatch(action, params, context)
     if action.startswith("php."):
         from hostdeck.helper import php_actions
 
