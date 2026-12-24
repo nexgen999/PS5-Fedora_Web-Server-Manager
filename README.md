@@ -66,7 +66,7 @@ Les autres pages affichent « Page en préparation » avec l'étape prévue :
 - `captures/02-tableau-de-bord-demo.png` : aperçu avec données d'exemple (`--demo`), bandeau « Mode démo » visible.
 - `captures/03-journal-demo.png` : journal des commandes en mode démo.
 - `captures/04-reglages.png` : réglages (langue, chemins, à propos).
-- `captures/05-sites-en-attente.png` : page d'une étape future (remplacée depuis par la vraie page Sites).
+- `captures/05-sites-en-preparation.png` : page d'une étape future.
 - `captures/06-dashboard-en.png` : tableau de bord en anglais.
 - `captures/07-serveur-web-demo.png` : page Serveur web en mode démo (Apache actif, nginx installé, pare-feu, sauvegardes).
 - `captures/08-serveur-web-reel.png` : page Serveur web réelle dans le conteneur de test (sans systemd ni dnf).
