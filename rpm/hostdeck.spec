@@ -118,7 +118,10 @@ install -d %{buildroot}%{python3_sitelib}
 cp -a hostdeck %{buildroot}%{python3_sitelib}/hostdeck
 find %{buildroot}%{python3_sitelib}/hostdeck -type d -name __pycache__ -prune -exec rm -rf {} +
 find %{buildroot}%{python3_sitelib}/hostdeck -type f -name '*.pyc' -delete
-install -Dpm 0644 data/%{appid}.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
+install -Dpm 0644 data/%{appid}.png %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/%{appid}.png
+install -d %{buildroot}%{_datadir}/hostdeck/icons
+cp -a data/icons/services %{buildroot}%{_datadir}/hostdeck/icons/services
+install -Dpm 0644 CHANGELOG.md %{buildroot}%{_datadir}/hostdeck/CHANGELOG.md
 install -Dpm 0644 data/%{appid}.desktop %{buildroot}%{_datadir}/applications/%{appid}.desktop
 install -Dpm 0644 data/%{appid}.appdata.xml %{buildroot}%{_datadir}/metainfo/%{appid}.appdata.xml
 install -Dpm 0644 data/%{appid}.policy %{buildroot}%{_datadir}/polkit-1/actions/%{appid}.policy
@@ -143,7 +146,9 @@ python3 -m compileall -q %{buildroot}%{python3_sitelib}/hostdeck
 %{_datadir}/polkit-1/actions/%{appid}.policy
 %{_datadir}/applications/%{appid}.desktop
 %{_datadir}/metainfo/%{appid}.appdata.xml
-%{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
+%{_datadir}/icons/hicolor/256x256/apps/%{appid}.png
+%{_datadir}/hostdeck/CHANGELOG.md
+%{_datadir}/hostdeck/icons/services
 
 %post
 update-desktop-database -q %{_datadir}/applications &>/dev/null || :

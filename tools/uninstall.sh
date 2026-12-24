@@ -54,7 +54,8 @@ if [ "${#a_retirer[@]}" -gt 0 ] && ! rpm -q hostdeck >/dev/null 2>&1; then
   "${sudo_cmd[@]}" rm -f /usr/share/polkit-1/actions/org.nexgen999.HostDeck.policy \
     /usr/share/applications/org.nexgen999.HostDeck.desktop \
     /usr/share/metainfo/org.nexgen999.HostDeck.appdata.xml \
-    /usr/share/icons/hicolor/scalable/apps/org.nexgen999.HostDeck.svg
+    /usr/share/icons/hicolor/scalable/apps/org.nexgen999.HostDeck.svg \
+    /usr/share/icons/hicolor/256x256/apps/org.nexgen999.HostDeck.png
   for site in /usr/lib/python3*/site-packages/hostdeck /usr/lib/python3/dist-packages/hostdeck /usr/local/lib/python3*/site-packages/hostdeck; do
     [ -d "$site" ] && "${sudo_cmd[@]}" rm -rf "$site"
   done
@@ -65,6 +66,7 @@ fi
 # -- icône de lancement et raccourci du bureau --------------------------------
 rm -f "${HOME:-/root}/.local/share/applications/org.nexgen999.HostDeck.desktop" \
   "${HOME:-/root}/.local/share/icons/hicolor/scalable/apps/org.nexgen999.HostDeck.svg" \
+  "${HOME:-/root}/.local/share/icons/hicolor/256x256/apps/org.nexgen999.HostDeck.png" \
   "${XDG_DESKTOP_DIR:-${HOME:-/root}/Desktop}/org.nexgen999.HostDeck.desktop"
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database -q "${HOME:-/root}/.local/share/applications" 2>/dev/null || true
