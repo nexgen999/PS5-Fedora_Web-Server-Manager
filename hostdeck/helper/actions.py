@@ -81,6 +81,9 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
         "etc/httpd/conf.d",
         "etc/nginx/conf.d",
     ),
+    "containers": (
+        "etc/hostdeck/containers",
+    ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
 
@@ -128,4 +131,13 @@ ACTIONS: dict[str, ActionSpec] = {
     "apps.list": ActionSpec("apps.list", needs_root=False, privileged=False),
     "apps.install_wordpress": ActionSpec("apps.install_wordpress", needs_root=True, privileged=True),
     "apps.install_h5ai": ActionSpec("apps.install_h5ai", needs_root=True, privileged=True),
+    "containers.list": ActionSpec("containers.list", needs_root=True, privileged=True),
+    "containers.install": ActionSpec("containers.install", needs_root=True, privileged=True),
+    "containers.set_mode": ActionSpec("containers.set_mode", needs_root=True, privileged=True),
+    "containers.search": ActionSpec("containers.search", needs_root=False, privileged=False),
+    "containers.pull": ActionSpec("containers.pull", needs_root=True, privileged=True),
+    "containers.create": ActionSpec("containers.create", needs_root=True, privileged=True),
+    "containers.action": ActionSpec("containers.action", needs_root=True, privileged=True),
+    "containers.logs": ActionSpec("containers.logs", needs_root=True, privileged=True),
+    "containers.remove_image": ActionSpec("containers.remove_image", needs_root=True, privileged=True),
 }
