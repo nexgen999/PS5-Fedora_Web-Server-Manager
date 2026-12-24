@@ -148,6 +148,10 @@ def execute(
         from hostdeck.helper import db_actions
 
         return db_actions.dispatch(action, params, context)
+    if action.startswith("apps."):
+        from hostdeck.helper import app_actions
+
+        return app_actions.dispatch(action, params, context)
     raise ActionError("unknown_action", f"Action inconnue : {action}")  # pragma: no cover
 
 
