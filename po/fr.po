@@ -175,8 +175,6 @@ msgstr "Utilisateur"
 msgid "Export impossible : {error}"
 msgstr "Export impossible : {error}"
 
-msgid "Journal exporté vers {path}"
-msgstr "Journal exporté vers {path}"
 
 msgid "Page en préparation"
 msgstr "Page en préparation"
@@ -2749,3 +2747,36 @@ msgstr "illimité"
 
 msgid "À corriger"
 msgstr "À corriger"
+
+msgid "Toutes les portées"
+msgstr "Toutes les portées"
+
+msgid "Filtrer par portée"
+msgstr "Filtrer par portée"
+
+msgid "Taille du journal : {size}"
+msgstr "Taille du journal : {size}"
+
+msgid "Rotation : à {limit} Mo, {keep} fichiers conservés"
+msgstr "Rotation : à {limit} Mo, {keep} fichiers conservés"
+
+msgid "Journal exporté vers {path} ({size})"
+msgstr "Journal exporté vers {path} ({size})"
+
+msgid "Projet"
+msgstr "Projet"
+
+msgid "Crédit"
+msgstr "Crédit"
+
+msgid "Développé par nexgen999"
+msgstr "Développé par nexgen999"
+
+msgid "Ouvrir le README"
+msgstr "Ouvrir le README"
+
+msgid "Documentation complète du projet (dépôt GitHub)"
+msgstr "Documentation complète du projet (dépôt GitHub)"
+
+msgid "Ouvrir"
+msgstr "Ouvrir"
