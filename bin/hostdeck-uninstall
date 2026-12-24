@@ -1,0 +1,27 @@
+#!/bin/bash
+# Désinstalle HostDeck (action « Désinstaller » du menu de l'icône sur le bureau).
+set -u
+self="$(readlink -f "$0" 2>/dev/null || echo "$0")"
+here="$(dirname "$self")"
+
+# 1. Lancé depuis un dépôt cloné : bin/hostdeck-uninstall -> ../tools/uninstall.sh
+if [ -f "$here/../tools/uninstall.sh" ]; then
+  exec bash "$here/../tools/uninstall.sh" "$@"
+fi
+
+# 2. Lancé depuis une installation système : /usr/bin/hostdeck-uninstall
+if [ -f "$here/../share/hostdeck/uninstall.sh" ]; then
+  exec bash "$here/../share/hostdeck/uninstall.sh" "$@"
+fi
+
+# 3. Paquet RPM installé : demande de confirmation puis suppression avec polkit.
+if command -v rpm >/dev/null 2>&1 && rpm -q hostdeck >/dev/null 2>&1; then
+  if command -v pkexec >/dev/null 2>&1; then
+    exec pkexec dnf remove -y hostdeck
+  fi
+  echo "Lance cette commande pour désinstaller : sudo dnf remove hostdeck" >&2
+  exit 1
+fi
+
+echo "HostDeck est introuvable : relance tools/uninstall.sh depuis le dossier du projet." >&2
+exit 1

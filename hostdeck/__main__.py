@@ -7,6 +7,7 @@ import sys
 
 from hostdeck import __version__
 from hostdeck.ui.window import PAGE_IDS
+from hostdeck.updater import auto_update
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -22,11 +23,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--height", type=int, help="hauteur de fenêtre pour cette session")
     parser.add_argument("--screenshot", metavar="FICHIER.png", help="enregistre une capture de la fenêtre puis quitte")
     parser.add_argument("--dialog", choices=("new-site",), help="ouvre un dialogue au démarrage (pour les captures)")
+    parser.add_argument("--no-update", action="store_true", help="ne pas chercher de mise à jour sur GitHub au lancement")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    # Avant toute interface : mise à jour silencieuse depuis GitHub, puis relance.
+    auto_update(sys.argv[1:] if argv is None else list(argv))
     try:
         import gi
 
