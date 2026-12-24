@@ -187,11 +187,10 @@ class LanceurEtIconeTests(unittest.TestCase):
         self.assertIn("Name=Désinstaller HostDeck", text)
 
     def test_icone_serveur_web(self):
-        svg = (ROOT / "data" / "org.nexgen999.HostDeck.svg").read_text(encoding="utf-8")
-        self.assertIn("<svg", svg)
-        self.assertIn("Serveur web", svg)
-        self.assertIn("Globe", svg)
-        self.assertIn("ellipse", svg)
+        png = ROOT / "data" / "org.nexgen999.HostDeck.png"
+        self.assertTrue(png.is_file())
+        self.assertEqual(png.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertGreater(png.stat().st_size, 1000)
 
     def test_script_desinstallation_lance_uninstall(self):
         script = (ROOT / "bin" / "hostdeck-uninstall").read_text(encoding="utf-8")
