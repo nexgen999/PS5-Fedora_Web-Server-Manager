@@ -18,6 +18,7 @@ from hostdeck.ui.pages.containers import ContainersPage  # noqa: E402
 from hostdeck.ui.pages.dashboard import DashboardPage  # noqa: E402
 from hostdeck.ui.pages.databases import DatabasesPage  # noqa: E402
 from hostdeck.ui.pages.ftp import FtpPage  # noqa: E402
+from hostdeck.ui.pages.mail import MailPage  # noqa: E402
 from hostdeck.ui.pages.sites import SitesPage  # noqa: E402
 from hostdeck.ui.pages.journal import JournalPage  # noqa: E402
 from hostdeck.ui.pages.php import PhpPage  # noqa: E402
@@ -36,7 +37,7 @@ PAGE_DEFS = [
     ("webapps", "folder-download-symbolic", N_("Applications web"), 0, N_("Installer WordPress ou h5ai en un clic : téléchargement, base MariaDB et configuration du site.")),
     ("containers", "view-list-symbolic", N_("Conteneurs"), 0, N_("Gérer Podman ou Docker : conteneurs, images, volumes, journaux et déploiement depuis un formulaire ou un compose.")),
     ("ftp", "folder-remote-symbolic", "FTP", 0, N_("Installer vsftpd et gérer les dossiers, les utilisateurs et les accès FTP.")),
-    ("mail", "mail-send-symbolic", N_("Serveur mail"), 10, N_("Installer Postfix, Dovecot et DKIM, créer les boîtes et afficher les avertissements nécessaires.")),
+    ("mail", "mail-send-symbolic", N_("Serveur mail"), 0, N_("Installer Postfix, Dovecot et DKIM, créer les boîtes et afficher les avertissements nécessaires.")),
     ("journal", "document-open-recent-symbolic", N_("Journal"), 0, ""),
     ("settings", "emblem-system-symbolic", N_("Réglages"), 0, ""),
 ]
@@ -203,6 +204,8 @@ class HostDeckWindow(Adw.ApplicationWindow):
             return ContainersPage(self)
         if page_id == "ftp":
             return FtpPage(self)
+        if page_id == "mail":
+            return MailPage(self)
         return create_placeholder_page(icon_name=icon_name, description=_(description), step=step)
 
     # -- navigation -------------------------------------------------------
