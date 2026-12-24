@@ -136,6 +136,10 @@ def execute(
         from hostdeck.helper import sites_actions
 
         return sites_actions.dispatch(action, params, context)
+    if action.startswith("php."):
+        from hostdeck.helper import php_actions
+
+        return php_actions.dispatch(action, params, context)
     raise ActionError("unknown_action", f"Action inconnue : {action}")  # pragma: no cover
 
 
