@@ -178,6 +178,13 @@ class SitesPage(Gtk.Box):
         )
         active_text = self._active_server_text(data)
         group.add(make_info_row(_("Serveur cible"), active_text))
+        if data.get("selinux") == "disabled":
+            group.add(
+                make_info_row(
+                    _("SELinux"),
+                    _("SELinux est désactivé : l'étiquetage des dossiers est ignoré (aucun paquet supplémentaire n'est requis)."),
+                )
+            )
         buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         buttons.set_halign(Gtk.Align.END)
         buttons.set_margin_top(9)
@@ -418,6 +425,7 @@ class SitesPage(Gtk.Box):
             default_server=self._default_server(site),
             demo=self._window.demo,
             php_installed=bool(data.get("php85_installed")),
+            php_versions=dict(data.get("php_versions") or {"8.5": True}),
         )
         self.editor.present()
 
@@ -641,7 +649,16 @@ class SitesPage(Gtk.Box):
 class SiteEditor(Adw.Window):
     """Formulaire guidé de création ou de modification d'un site, avec aperçu."""
 
-    def __init__(self, page: SitesPage, *, site: dict | None, default_server: str, demo: bool, php_installed: bool) -> None:
+    def __init__(
+        self,
+        page: SitesPage,
+        *,
+        site: dict | None,
+        default_server: str,
+        demo: bool,
+        php_installed: bool,
+        php_versions: dict | None = None,
+    ) -> None:
         super().__init__()
         self._page = page
         self._window = page._window
@@ -652,7 +669,16 @@ class SiteEditor(Adw.Window):
         self._valid = False
         self._updating_redirect = False
         self._servers = list(WEB_SERVER_IDS)
-        self._php_choices = ("none", "8.5")
+        versions = php_versions if isinstance(php_versions, dict) else {"8.5": php_installed}
+        choices = ["none"]
+        for version in ("8.3", "8.4", "8.5", "8.6"):
+            if versions.get(version):
+                choices.append(version)
+        current = str(site.get("php") or "none") if site else "none"
+        if current != "none" and current not in choices:
+            choices.append(current)
+        self._php_choices = tuple(choices)
+        self._php_installed = len(choices) > 1
 
         editing = site is not None
         self.set_title(_("Modifier le site") if editing else _("Nouveau site"))
@@ -745,15 +771,16 @@ class SiteEditor(Adw.Window):
         server_row.set_activatable(False)
         runtime.add(server_row)
 
+        available_text = ", ".join(f"PHP {v}" for v in self._php_choices if v != "none")
         php_row = Adw.ActionRow(
             title=_("Version de PHP"),
-            subtitle=_("Aucun") if not php_installed else _("Aucun, ou PHP 8.5 avec PHP-FPM"),
+            subtitle=_("Aucun") if not self._php_installed else _("Aucun, ou {versions}").format(versions=available_text),
         )
-        php_labels = [_("Aucun"), "PHP 8.5"]
+        php_labels = [_("Aucun")] + [f"PHP {v}" for v in self._php_choices if v != "none"]
         self._php = Gtk.DropDown.new_from_strings(php_labels)
         self._php.set_valign(Gtk.Align.CENTER)
         current_php = str(site.get("php") or "none") if site else "none"
-        self._php.set_selected(1 if current_php != "none" else 0)
+        self._php.set_selected(self._php_choices.index(current_php) if current_php in self._php_choices else 0)
         self._php.connect("notify::selected", lambda *_: self._on_php_changed())
         php_row.add_suffix(self._php)
         php_row.set_activatable(False)
@@ -761,7 +788,7 @@ class SiteEditor(Adw.Window):
 
         pool_row = Adw.ActionRow(
             title=_("Pool PHP-FPM"),
-            subtitle=_("Pool du site : socket dédié. Pool partagé : socket commun /run/php-fpm/hostdeck-shared.sock."),
+            subtitle=_("Pool du site : socket dédié dans le dossier de la version choisie. Pool partagé : un socket commun par version."),
         )
         self._pool = Gtk.DropDown.new_from_strings(
             [_("Pool du site (socket dédié)"), _("Pool partagé")]
@@ -860,8 +887,6 @@ class SiteEditor(Adw.Window):
     def _on_php_changed(self) -> None:
         php = self._params()["php"]
         self._pool.set_sensitive(php != "none" and self._php_installed)
-        if php != "none" and not self._php_installed:
-            self._php.set_selected(0)
         self._update_preview()
 
     def _on_cert_changed(self) -> None:
