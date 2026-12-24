@@ -1,0 +1,608 @@
+# HostDeck translations (en).
+msgid ""
+msgstr ""
+"Project-Id-Version: hostdeck 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/nexgen999/PS5-Fedora_Web-Server-Manager/issues\n"
+"POT-Creation-Date: 2026-12-24 01:30+0100\n"
+"PO-Revision-Date: 2026-12-24 01:30+0100\n"
+"Last-Translator: nexgen999\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Installe et gère ton serveur web Fedora sans taper de commande."
+msgstr "Install and manage your Fedora web server without the command line."
+
+msgid "Impossible de lire l'état du système : {error}"
+msgstr "Cannot read system state: {error}"
+
+msgid "Erreur de lecture"
+msgstr "Read error"
+
+msgid "Lecture de l'état du système…"
+msgstr "Reading system state…"
+
+msgid "Mode démo : données d'exemple, aucune commande réelle n'est exécutée."
+msgstr "Demo mode: sample data only, no real command is run."
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Services détectés sur cette machine, avec leur unité systemd et le démarrage automatique."
+msgstr "Services detected on this machine, with their systemd unit and automatic startup."
+
+msgid "Aucun service détecté"
+msgstr "No service detected"
+
+msgid "Installe un serveur web, PHP ou MariaDB depuis sa page pour commencer."
+msgstr "Install a web server, PHP or MariaDB from its page to start."
+
+msgid "Système"
+msgstr "System"
+
+msgid "Distribution"
+msgstr "Distribution"
+
+msgid "Inconnue"
+msgstr "Unknown"
+
+msgid "Noyau"
+msgstr "Kernel"
+
+msgid "{total} au total, {available} disponibles"
+msgstr "{total} total, {available} available"
+
+msgid "Mémoire"
+msgstr "Memory"
+
+msgid "Actif (mode strict)"
+msgstr "Active (enforcing)"
+
+msgid "Permissif (avertissements seulement)"
+msgstr "Permissive (warnings only)"
+
+msgid "Absent"
+msgstr "Absent"
+
+msgid "Actif"
+msgstr "Running"
+
+msgid "Arrêté"
+msgstr "Stopped"
+
+msgid "Non installé"
+msgstr "Not installed"
+
+msgid "Pare-feu (firewalld)"
+msgstr "Firewall (firewalld)"
+
+msgid "Indisponible dans cet environnement (pas de systemd)"
+msgstr "Unavailable in this environment (no systemd)"
+
+msgid "Installé : {path}"
+msgstr "Installed: {path}"
+
+msgid "Non installé : {path}"
+msgstr "Not installed: {path}"
+
+msgid "pkexec introuvable"
+msgstr "pkexec not found"
+
+msgid "Assistant privilégié (polkit)"
+msgstr "Privileged helper (polkit)"
+
+msgid "Commandes récentes"
+msgstr "Recent commands"
+
+msgid "Aucune commande enregistrée"
+msgstr "No command recorded"
+
+msgid "Les actions système apparaîtront ici."
+msgstr "System actions will appear here."
+
+msgid "Réussie"
+msgstr "Successful"
+
+msgid "Échouée"
+msgstr "Failed"
+
+msgid "Ouvrir le journal"
+msgstr "Open journal"
+
+msgid "Rechercher une commande…"
+msgstr "Search a command…"
+
+msgid "Toutes"
+msgstr "All"
+
+msgid "Réussies"
+msgstr "Succeeded"
+
+msgid "Échouées"
+msgstr "Failed"
+
+msgid "Filtrer par résultat"
+msgstr "Filter by result"
+
+msgid "Actualiser"
+msgstr "Refresh"
+
+msgid "Exporter le journal"
+msgstr "Export journal"
+
+msgid "Les actions système et les lectures apparaîtront ici après leur exécution."
+msgstr "System actions and reads will appear here after they run."
+
+msgid "Commandes"
+msgstr "Commands"
+
+msgid "Aucun résultat"
+msgstr "No result"
+
+msgid "Aucune commande ne correspond aux filtres."
+msgstr "No command matches the filters."
+
+msgid "Commande"
+msgstr "Command"
+
+msgid "Réussi (code {code})"
+msgstr "Succeeded (code {code})"
+
+msgid "Échoué (code {code})"
+msgstr "Failed (code {code})"
+
+msgid "Résultat"
+msgstr "Result"
+
+msgid "Erreur"
+msgstr "Error"
+
+msgid "Durée"
+msgstr "Duration"
+
+msgid "action privilégiée (root)"
+msgstr "privileged action (root)"
+
+msgid "lecture locale"
+msgstr "local read"
+
+msgid "Utilisateur"
+msgstr "User"
+
+msgid "Export impossible : {error}"
+msgstr "Export failed: {error}"
+
+msgid "Journal exporté vers {path}"
+msgstr "Journal exported to {path}"
+
+msgid "Page en préparation"
+msgstr "Page coming soon"
+
+msgid "Étape {step} du plan"
+msgstr "Plan step {step}"
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Le changement de langue s'applique tout de suite à toute l'interface."
+msgstr "Changing the language applies immediately to the whole interface."
+
+msgid "Langue de l'interface"
+msgstr "Interface language"
+
+msgid "Automatique (langue du système)"
+msgstr "Automatic (system language)"
+
+msgid "Fichiers"
+msgstr "Files"
+
+msgid "Les sauvegardes sont créées avant chaque modification de configuration."
+msgstr "Backups are created before every configuration change."
+
+msgid "Dossier par défaut des sites"
+msgstr "Default sites folder"
+
+msgid "Configuration"
+msgstr "Configuration"
+
+msgid "Sauvegardes"
+msgstr "Backups"
+
+msgid "Journal système"
+msgstr "System journal"
+
+msgid "À propos"
+msgstr "About"
+
+msgid "Version {version}"
+msgstr "Version {version}"
+
+msgid "Licence"
+msgstr "License"
+
+msgid "Dépôt"
+msgstr "Repository"
+
+msgid "Impossible de lire l'état du serveur web : {error}"
+msgstr "Cannot read web server state: {error}"
+
+msgid "Paquets Fedora"
+msgstr "Fedora packages"
+
+msgid "Unité systemd"
+msgstr "systemd unit"
+
+msgid "Installer {server}"
+msgstr "Install {server}"
+
+msgid "Arrêter"
+msgstr "Stop"
+
+msgid "Démarrer"
+msgstr "Start"
+
+msgid "Redémarrer"
+msgstr "Restart"
+
+msgid "Tester la configuration"
+msgstr "Test configuration"
+
+msgid "Basculer vers {server}"
+msgstr "Switch to {server}"
+
+msgid "Activer {server}"
+msgstr "Activate {server}"
+
+msgid "Ports HTTP et HTTPS"
+msgstr "HTTP and HTTPS ports"
+
+msgid "Pare-feu"
+msgstr "Firewall"
+
+msgid "État inconnu (lecture impossible)."
+msgstr "Unknown state (cannot read)."
+
+msgid "firewalld"
+msgstr "firewalld"
+
+msgid "Non installé : les ports ne sont pas filtrés par HostDeck."
+msgstr "Not installed: ports are not filtered by HostDeck."
+
+msgid "Arrêté : les ports ne sont pas filtrés tant que firewalld ne tourne pas."
+msgstr "Stopped: ports are not filtered while firewalld is not running."
+
+msgid "HTTP (port 80)"
+msgstr "HTTP (port 80)"
+
+msgid "HTTPS (port 443)"
+msgstr "HTTPS (port 443)"
+
+msgid "Ouvert"
+msgstr "Open"
+
+msgid "Fermé"
+msgstr "Closed"
+
+msgid "Inconnu"
+msgstr "Unknown"
+
+msgid "Les ports 80 et 443 sont déjà ouverts."
+msgstr "Ports 80 and 443 are already open."
+
+msgid "Ouvrir les ports 80 et 443"
+msgstr "Open ports 80 and 443"
+
+msgid "Sauvegardes de configuration"
+msgstr "Configuration backups"
+
+msgid "Une sauvegarde est créée dans {path} avant chaque bascule de serveur (10 dernières conservées)."
+msgstr "A backup is created in {path} before every server switch (last 10 kept)."
+
+msgid "Aucune sauvegarde"
+msgstr "No backup"
+
+msgid "Aucune bascule de serveur n'a encore été faite."
+msgstr "No server switch has been made yet."
+
+msgid "{count} éléments sauvegardés"
+msgstr "{count} items backed up"
+
+msgid "Installer {server} ?"
+msgstr "Install {server}?"
+
+msgid "Installer"
+msgstr "Install"
+
+msgid "{server} est installé et démarré."
+msgstr "{server} is installed and running."
+
+msgid "{server} est installé, mais pas démarré : un autre serveur web est actif ou activé au démarrage."
+msgstr "{server} is installed but not started: another web server is running or enabled at boot."
+
+msgid "Installation de {server}…"
+msgstr "Installing {server}…"
+
+msgid "Démarrer {server} ?"
+msgstr "Start {server}?"
+
+msgid "Arrêter {server} ?"
+msgstr "Stop {server}?"
+
+msgid "Redémarrer {server} ?"
+msgstr "Restart {server}?"
+
+msgid "HostDeck va exécuter : systemctl {verb} {unit}.service."
+msgstr "HostDeck will run: systemctl {verb} {unit}.service."
+
+msgid "Les sites hébergés par {server} ne répondront plus tant qu'il est arrêté."
+msgstr "Sites hosted by {server} will not respond while it is stopped."
+
+msgid "{server} est démarré."
+msgstr "{server} is started."
+
+msgid "{server} est arrêté."
+msgstr "{server} is stopped."
+
+msgid "{server} a redémarré."
+msgstr "{server} has restarted."
+
+msgid "Action en cours : {verb} {server}…"
+msgstr "Running: {verb} {server}…"
+
+msgid "Test de la configuration de {server}…"
+msgstr "Testing {server} configuration…"
+
+msgid "Basculer vers {server} ?"
+msgstr "Switch to {server}?"
+
+msgid "Basculer"
+msgstr "Switch"
+
+msgid "Activer {server} ?"
+msgstr "Activate {server}?"
+
+msgid "Activer"
+msgstr "Activate"
+
+msgid "{server} est actif. Sauvegarde : {backup}."
+msgstr "{server} is active. Backup: {backup}."
+
+msgid "{server} est actif."
+msgstr "{server} is active."
+
+msgid "Bascule vers {server}…"
+msgstr "Switching to {server}…"
+
+msgid "Ouvrir les ports 80 et 443 ?"
+msgstr "Open ports 80 and 443?"
+
+msgid "Ouvrir les ports"
+msgstr "Open ports"
+
+msgid "Les ports 80 et 443 sont ouverts."
+msgstr "Ports 80 and 443 are open."
+
+msgid "Ouverture des ports 80 et 443…"
+msgstr "Opening ports 80 and 443…"
+
+msgid "Informations système"
+msgstr "System information"
+
+msgid "État des services"
+msgstr "Service status"
+
+msgid "Contrôle d'un service"
+msgstr "Service control"
+
+msgid "Installation d'un serveur web"
+msgstr "Web server installation"
+
+msgid "Test de configuration"
+msgstr "Configuration test"
+
+msgid "Bascule de serveur web"
+msgstr "Web server switch"
+
+msgid "Ouverture des ports HTTP et HTTPS"
+msgstr "Opening HTTP and HTTPS ports"
+
+msgid "Sauvegarde de configuration"
+msgstr "Configuration backup"
+
+msgid "pkexec est introuvable"
+msgstr "pkexec not found"
+
+msgid "Assistant HostDeck introuvable"
+msgstr "HostDeck helper not found"
+
+msgid "Autorisation annulée"
+msgstr "Authorization cancelled"
+
+msgid "Autorisation refusée"
+msgstr "Authorization denied"
+
+msgid "systemd indisponible"
+msgstr "systemd unavailable"
+
+msgid "Service non installé"
+msgstr "Service not installed"
+
+msgid "L'installation a échoué"
+msgstr "Installation failed"
+
+msgid "Test de configuration échoué"
+msgstr "Configuration test failed"
+
+msgid "Le démarrage a échoué"
+msgstr "Start failed"
+
+msgid "L'arrêt a échoué"
+msgstr "Stop failed"
+
+msgid "La bascule a échoué"
+msgstr "Switch failed"
+
+msgid "La sauvegarde a échoué"
+msgstr "Backup failed"
+
+msgid "Pare-feu indisponible"
+msgstr "Firewall unavailable"
+
+msgid "La commande a échoué"
+msgstr "Command failed"
+
+msgid "Paramètres invalides"
+msgstr "Invalid parameters"
+
+msgid "Action inconnue"
+msgstr "Unknown action"
+
+msgid "Unité systemd non autorisée"
+msgstr "systemd unit not allowed"
+
+msgid "Erreur interne"
+msgstr "Internal error"
+
+msgid "activé"
+msgstr "enabled"
+
+msgid "désactivé"
+msgstr "disabled"
+
+msgid "statique"
+msgstr "static"
+
+msgid "indirect"
+msgstr "indirect"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "En cours"
+msgstr "Starting"
+
+msgid "En échec"
+msgstr "Failed"
+
+msgid "État inconnu"
+msgstr "Unknown state"
+
+msgid "non installé"
+msgstr "not installed"
+
+msgid "état inconnu (systemd indisponible)"
+msgstr "unknown state (systemd unavailable)"
+
+msgid "Démarrage automatique : {value}"
+msgstr "Start at boot: {value}"
+
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "Sites"
+msgstr "Sites"
+
+msgid "Créer et gérer les sites : nom, dossier racine, version de PHP, redirection HTTPS et certificat."
+msgstr "Create and manage sites: name, document root, PHP version, HTTPS redirect and certificate."
+
+msgid "Serveur web"
+msgstr "Web server"
+
+msgid "Installer Apache ou nginx, démarrer, arrêter, tester la configuration et basculer proprement de serveur."
+msgstr "Install Apache or nginx, start, stop, test the configuration and switch server cleanly."
+
+msgid "Installer PHP 8.3, 8.4, 8.5 et 8.6 en parallèle, choisir les extensions, régler les pools et la mémoire."
+msgstr "Install PHP 8.3, 8.4, 8.5 and 8.6 side by side, pick extensions, tune pools and memory."
+
+msgid "Bases de données"
+msgstr "Databases"
+
+msgid "Installer MariaDB, créer des bases et des utilisateurs avec un mot de passe généré."
+msgstr "Install MariaDB, create databases and users with a generated password."
+
+msgid "Accès et domaines"
+msgstr "Access and domains"
+
+msgid "DDNS changeip, certificats Let's Encrypt et reverse proxy HTTPS vers un port ou un service local."
+msgstr "changeip DDNS, Let's Encrypt certificates and HTTPS reverse proxy to a local port or service."
+
+msgid "Applications web"
+msgstr "Web apps"
+
+msgid "Installer WordPress ou h5ai en un clic : téléchargement, base MariaDB et configuration du site."
+msgstr "Install WordPress or h5ai in one click: download, MariaDB database and site configuration."
+
+msgid "Conteneurs"
+msgstr "Containers"
+
+msgid "Gérer Podman ou Docker : conteneurs, images, volumes, journaux et déploiement depuis un formulaire ou un compose."
+msgstr "Manage Podman or Docker: containers, images, volumes, logs and deployment from a form or a compose file."
+
+msgid "Installer vsftpd et gérer les dossiers, les utilisateurs et les accès FTP."
+msgstr "Install vsftpd and manage FTP folders, users and access."
+
+msgid "Serveur mail"
+msgstr "Mail server"
+
+msgid "Installer Postfix, Dovecot et DKIM, créer les boîtes et afficher les avertissements nécessaires."
+msgstr "Install Postfix, Dovecot and DKIM, create mailboxes and show the necessary warnings."
+
+msgid "Journal"
+msgstr "Journal"
+
+msgid "Réglages"
+msgstr "Settings"
+
+msgid "Serveur web local"
+msgstr "Local web server"
+
+msgid "Journal des commandes"
+msgstr "Command journal"
+
+msgid "À propos de HostDeck"
+msgstr "About HostDeck"
+
+msgid "Quitter"
+msgstr "Quit"
+
+msgid "Menu principal"
+msgstr "Main menu"
+
+msgid "Mode démo"
+msgstr "Demo mode"
+
+msgid "Impossible de lire les informations système."
+msgstr "Cannot read system information."
+
+msgid "Impossible de lire l'état des services."
+msgstr "Cannot read service status."
+
+msgid "Le journal système n'est pas lisible (droits insuffisants)."
+msgstr "The system journal is not readable (insufficient rights)."
+
+msgid "Impossible de lire l'état du pare-feu."
+msgstr "Cannot read firewall state."
+
+msgid "Le dossier des sauvegardes n'est pas lisible."
+msgstr "The backup folder is not readable."
+
+msgid "systemd est indisponible : les actions sur les services sont désactivées."
+msgstr "systemd is unavailable: service actions are disabled."
+
+msgid "httpd et nginx sont actifs en même temps : arrête l'un des deux serveurs."
+msgstr "httpd and nginx are both running: stop one of the two servers."
+
+msgid "Configuration valide"
+msgstr "Configuration valid"
+
+msgid "{server} a passé le test de configuration."
+msgstr "{server} passed the configuration test."
+
+msgid "{server} n'a pas passé le test de configuration."
+msgstr "{server} did not pass the configuration test."
