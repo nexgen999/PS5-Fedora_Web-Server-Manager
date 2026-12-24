@@ -13,29 +13,34 @@ import re
 from pathlib import Path
 
 from hostdeck.core.paths import SITES_DEFAULT_ROOT, Paths
+from hostdeck.engine import php as php_mod
+from hostdeck.engine.php import (
+    DEFAULT_PHP,
+    DEFAULT_SETTINGS,
+    PHP_CHOICES,
+    PHP_VERSIONS,
+    php_spec,
+)
 from hostdeck.engine.webserver import WEB_SERVER_IDS, WEB_SERVERS, WEB_UNITS
 
 GENERATED_VHOST_HEADER = "# Généré par HostDeck"
 GENERATED_POOL_HEADER = "; Généré par HostDeck"
 GENERATED_META_MARKER = "hostdeck-site"
 
-# Version PHP disponible à l'étape 3 (l'étape 4 ajoutera les versions Remi).
+# PHP 8.5 est le PHP système de Fedora ; 8.3, 8.4 et 8.6 viennent de Remi.
 PHP_85 = "8.5"
-PHP_CHOICES = ("none", PHP_85)
+
+
+def php_packages(version: str) -> tuple[str, ...]:
+    spec = php_spec(version)
+    packages = list(spec["base_packages"])
+    for extension in php_mod.DEFAULT_EXTENSIONS:
+        packages.append(php_mod.extension_package(version, extension))
+    return tuple(packages)
+
+
 PHP_PACKAGES: dict[str, tuple[str, ...]] = {
-    PHP_85: (
-        "php-cli",
-        "php-fpm",
-        "php-mbstring",
-        "php-xml",
-        "php-gd",
-        "php-mysqlnd",
-        "php-opcache",
-        "php-curl",
-        "php-zip",
-        "php-intl",
-        "php-bcmath",
-    ),
+    version: php_packages(version) for version in PHP_VERSIONS
 }
 PHP_FPM_UNIT = "php-fpm"
 POOL_CHOICES = ("site", "shared")
@@ -192,10 +197,11 @@ def vhost_paths(name: str) -> dict[str, dict[str, str]]:
     }
 
 
-def pool_file(name: str = "", shared: bool = False) -> str:
+def pool_file(name: str = "", shared: bool = False, version: str = DEFAULT_PHP) -> str:
+    spec = php_spec(version)
     if shared:
-        return "/etc/php-fpm.d/hostdeck-shared.conf"
-    return f"/etc/php-fpm.d/hostdeck-{name}.conf"
+        return f"{spec['pool_dir']}/hostdeck-shared.conf"
+    return f"{spec['pool_dir']}/hostdeck-{name}.conf"
 
 
 def meta_name(name: str) -> str:
@@ -203,11 +209,13 @@ def meta_name(name: str) -> str:
 
 
 def site_socket(site: dict) -> str:
-    if site.get("php") == "none":
+    version = str(site.get("php") or "none")
+    if version == "none":
         return ""
+    spec = php_spec(version)
     if site.get("php_pool") == "shared":
-        return SHARED_POOL_SOCKET
-    return f"{SITE_POOL_SOCKET_DIR}/hostdeck-{site['name']}.sock"
+        return f"{spec['socket_dir']}/hostdeck-shared.sock"
+    return f"{spec['socket_dir']}/hostdeck-{site['name']}.sock"
 
 
 def cert_paths(name: str) -> tuple[str, str]:
@@ -359,19 +367,33 @@ def render_vhost(site: dict) -> str:
     return render_nginx_vhost(site)
 
 
-def render_pool(site: dict, *, shared: bool = False) -> str:
-    """Pool PHP-FPM : un par site (socket dédié) ou un pool partagé."""
+def render_pool(site: dict, *, shared: bool = False, tuning: dict | None = None) -> str:
+    """Pool PHP-FPM : un par site (socket dédié) ou un pool partagé.
+
+    ``tuning`` vient des réglages de la version PHP choisie (nombre de
+    processus, memory_limit). Sans lui, les valeurs par défaut petites servent.
+    """
     server = site["server"]
+    version = str(site.get("php") or DEFAULT_PHP)
+    spec = php_spec(version)
+    tuning = tuning if isinstance(tuning, dict) else {}
+    max_children = tuning.get("max_children", php_mod.DEFAULT_MAX_CHILDREN)
+    if not isinstance(max_children, int) or isinstance(max_children, bool) or not (1 <= max_children <= php_mod.MAX_CHILDREN_LIMIT):
+        max_children = php_mod.DEFAULT_MAX_CHILDREN
+    settings = tuning.get("settings") if isinstance(tuning.get("settings"), dict) else {}
+    memory_limit = str(settings.get("memory_limit") or DEFAULT_SETTINGS["memory_limit"])
+    sizes = php_mod.pool_sizes(max_children)
+    log_dir = spec["log_dir"]
     if shared:
         pool_name = "hostdeck-shared"
-        socket = SHARED_POOL_SOCKET
-        label = f"pool partagé (PHP {site['php']})"
-        error_log = "/var/log/php-fpm/hostdeck-shared-error.log"
+        socket = f"{spec['socket_dir']}/hostdeck-shared.sock"
+        label = f"pool partagé (PHP {version})"
+        error_log = f"{log_dir}/hostdeck-shared-error.log"
     else:
         pool_name = f"hostdeck-{site['name']}"
-        socket = f"{SITE_POOL_SOCKET_DIR}/hostdeck-{site['name']}.sock"
-        label = f"site {site['name']} (PHP {site['php']})"
-        error_log = f"/var/log/php-fpm/hostdeck-{site['name']}-error.log"
+        socket = f"{spec['socket_dir']}/hostdeck-{site['name']}.sock"
+        label = f"site {site['name']} (PHP {version})"
+        error_log = f"{log_dir}/hostdeck-{site['name']}-error.log"
     lines = [
         GENERATED_POOL_HEADER,
         f"; Pool PHP-FPM : {label}",
@@ -387,15 +409,15 @@ def render_pool(site: dict, *, shared: bool = False) -> str:
         lines.append("listen.acl_users = apache,nginx")
     lines += [
         "pm = dynamic",
-        "pm.max_children = 5",
-        "pm.start_servers = 1",
-        "pm.min_spare_servers = 1",
-        "pm.max_spare_servers = 2",
+        f"pm.max_children = {sizes['max_children']}",
+        f"pm.start_servers = {sizes['start_servers']}",
+        f"pm.min_spare_servers = {sizes['min_spare_servers']}",
+        f"pm.max_spare_servers = {sizes['max_spare_servers']}",
         f"php_admin_value[error_log] = {error_log}",
         "php_admin_flag[log_errors] = on",
         "catch_workers_output = yes",
         "security.limit_extensions = .php",
-        "php_admin_value[memory_limit] = 128M",
+        f"php_admin_value[memory_limit] = {memory_limit}",
         "",
     ]
     return "\n".join(lines)
