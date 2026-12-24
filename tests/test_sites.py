@@ -205,7 +205,7 @@ class ValidationTest(unittest.TestCase):
         with self.assertRaises(SiteValidationError):
             normalize_site({"name": "blog", "domains": "blog.example.org", "server": "apache", "php_pool": "autre"})
         with self.assertRaises(SiteValidationError):
-            normalize_site({"name": "blog", "domains": "blog.example.org", "server": "apache", "cert": "letsencrypt"})
+            normalize_site({"name": "blog", "domains": "blog.example.org", "server": "apache", "cert": "autre"})
         with self.assertRaises(SiteValidationError):
             normalize_site(
                 {"name": "blog", "domains": "blog.example.org", "server": "apache", "redirect_https": True}
