@@ -1073,7 +1073,7 @@ msgid "HostDeck va exécuter mariadb-dump pour la base « {database} » vers /va
 msgstr "HostDeck will run mariadb-dump for database “{database}” to /var/backups/hostdeck/ (timestamped file, 0600). The file size will be shown."
 
 msgid "HostDeck va sauvegarder la configuration puis exécuter des requêtes SQL fixes : CREATE DATABASE {database} CHARACTER SET utf8mb4, CREATE USER ''{user}''@''localhost'' avec un mot de passe généré, GRANT ALL PRIVILEGES ON {database}.*. Le mot de passe sera affiché une seule fois et enregistré dans /etc/hostdeck/secrets/{database}.txt (0600, root)."
-msgstr "HostDeck will back up the configuration, then run fixed SQL statements: CREATE DATABASE {database} CHARACTER SET utf8mb4, CREATE USER ''{user}''@''localhost'' with a generated password, GRANT ALL PRIVILEGES ON {database}.*. The password will be shown only once and saved to /etc/hostdeck/secrets/{database}.txt (0600, root)."
+msgstr "HostDeck will back up the configuration, then run fixed SQL statements: CREATE DATABASE {database} CHARACTER SET utf8mb4, CREATE USER ''{user}''@''localhost'' with a generated password, GRANT ALL PRIVILEGES ON {database}.*. The password will be shown only once and saved to /etc/hostdeck/secrets/{database}.txt (root, 0600)."
 
 msgid "HostDeck va sauvegarder la configuration puis exécuter une série de requêtes SQL fixes : suppression des comptes anonymes, suppression de la base test, suppression des accès root depuis un autre hôte que localhost et accès root par socket Unix uniquement. Aucun mot de passe root n'est demandé ni enregistré."
 msgstr "HostDeck will back up the configuration, then run a series of fixed SQL statements: drop anonymous accounts, drop the test database, drop root access from any host other than localhost and allow root only through the Unix socket. No root password is asked for or stored."
@@ -1447,6 +1447,7 @@ msgstr "Renewal timer certbot-renew.timer"
 
 msgid "Mise à jour DDNS"
 msgstr "DDNS update"
+
 
 msgid "Mise à jour du DDNS…"
 msgstr "Updating DDNS…"
@@ -2392,3 +2393,360 @@ msgstr "Writable (otherwise read-only)"
 
 msgid "écriture autorisée"
 msgstr "writable"
+
+msgid "Accessible : la connexion TCP sortante sur le port 25 fonctionne."
+msgstr "Reachable: outgoing TCP on port 25 works."
+
+msgid "Adresse IP publique de la machine"
+msgstr "Machine's public IP address"
+
+msgid "Adresse de redirection (alias)"
+msgstr "Forwarding address (alias)"
+
+msgid "Alias {address} créé."
+msgstr "Alias {address} created."
+
+msgid "Aperçu de /etc/postfix/main.cf généré avant validation."
+msgstr "Preview of /etc/postfix/main.cf generated before saving."
+
+msgid "Aucun PTR : demande à ton fournisseur d'accès de le créer vers {host}."
+msgstr "No PTR: ask your ISP to create one pointing to {host}."
+
+msgid "Aucun service n'était actif : la configuration sera appliquée au démarrage."
+msgstr "No service was active: the configuration will apply at startup."
+
+msgid "Aucune clé DKIM pour ce domaine : clique sur « Générer la clé DKIM »."
+msgstr "No DKIM key for this domain: click \"Generate DKIM key\"."
+
+msgid "Bloqué"
+msgstr "Blocked"
+
+msgid "Bloqué ou inaccessible : utilise un relais SMTP sortant."
+msgstr "Blocked or unreachable: use an outgoing SMTP relay."
+
+msgid "Boîte aux lettres"
+msgstr "Mailbox"
+
+msgid "Boîte de redirection (alias)"
+msgstr "Forwarding address (alias)"
+
+msgid "Boîte · quota {quota} Mo · dossier {home}"
+msgstr "Mailbox · quota {quota} MB · folder {home}"
+
+msgid "Boîtes et redirections"
+msgstr "Mailboxes and forwarders"
+
+msgid "Certains enregistrements DNS sont à corriger."
+msgstr "Some DNS records need fixing."
+
+msgid "Certificat du site introuvable."
+msgstr "Site certificate not found."
+
+msgid "Changement de mot de passe messagerie"
+msgstr "Mail password change"
+
+msgid "Changement du mot de passe de {address}…"
+msgstr "Changing password for {address}…"
+
+msgid "Changer le mot de passe de {address} ?"
+msgstr "Change the password for {address}?"
+
+msgid "Clique sur « Lancer le diagnostic » pour tester l'envoi direct."
+msgstr "Click \"Run diagnostics\" to test direct sending."
+
+msgid "Clé DKIM"
+msgstr "DKIM key"
+
+msgid "Clé DKIM générée : ajoute l'enregistrement TXT {record}."
+msgstr "DKIM key generated: add the TXT record {record}."
+
+msgid "Compte {address} supprimé."
+msgstr "Account {address} removed."
+
+msgid "Compte {address} supprimé. Dossier mail sauvegardé : {path}."
+msgstr "Account {address} removed. Mail folder backed up: {path}."
+
+msgid "Configuration de la messagerie"
+msgstr "Mail configuration"
+
+msgid "Configuration de messagerie enregistrée"
+msgstr "Mail configuration saved"
+
+msgid "Configuration guidée"
+msgstr "Guided configuration"
+
+msgid "Conseil"
+msgstr "Tip"
+
+msgid "Contrôles de sécurité à revoir : {ids}."
+msgstr "Security checks to review: {ids}."
+
+msgid "Copier la zone DNS"
+msgstr "Copy DNS zone"
+
+msgid "Création d'un compte de messagerie"
+msgstr "Mail account creation"
+
+msgid "Création du compte de messagerie…"
+msgstr "Creating mail account…"
+
+msgid "Crée une boîte ou un alias avec le formulaire ci-dessous."
+msgstr "Create a mailbox or an alias with the form below."
+
+msgid "Créer l'alias {local} ?"
+msgstr "Create the alias {local}?"
+
+msgid "Créer la boîte {local} ?"
+msgstr "Create the mailbox {local}?"
+
+msgid "Créer le compte"
+msgstr "Create the account"
+
+msgid "Créer un compte de messagerie"
+msgstr "Create a mail account"
+
+msgid "DKIM et DNS"
+msgstr "DKIM and DNS"
+
+msgid "Diagnostic"
+msgstr "Diagnostics"
+
+msgid "Diagnostic de la messagerie"
+msgstr "Mail diagnostics"
+
+msgid "Diagnostic de la messagerie…"
+msgstr "Running mail diagnostics…"
+
+msgid "Direct (port 25 sortant)"
+msgstr "Direct (outgoing port 25)"
+
+msgid "Domaine principal (exemple : example.org)"
+msgstr "Main domain (example: example.org)"
+
+msgid "Démarrage automatique — {name}"
+msgstr "Start at boot — {name}"
+
+msgid "Enregistrement de la configuration de messagerie…"
+msgstr "Saving mail configuration…"
+
+msgid "Enregistrer la configuration de messagerie ?"
+msgstr "Save the mail configuration?"
+
+msgid "Envoi du courrier"
+msgstr "Outgoing mail"
+
+msgid "Génération de la clé DKIM"
+msgstr "DKIM key generation"
+
+msgid "Génération de la clé DKIM…"
+msgstr "Generating DKIM key…"
+
+msgid "Générer"
+msgstr "Generate"
+
+msgid "Générer la clé DKIM"
+msgstr "Generate DKIM key"
+
+msgid "Générer la clé DKIM pour {domain} ?"
+msgstr "Generate the DKIM key for {domain}?"
+
+msgid "HostDeck va retirer l'alias {address} de la configuration puis recharger Postfix s'il est actif."
+msgstr "HostDeck will remove the alias {address} from the configuration and reload Postfix if it is active."
+
+msgid "IMAPS 993 (IMAP chiffré uniquement)"
+msgstr "IMAPS 993 (encrypted IMAP only)"
+
+msgid "IP résidentielle probable"
+msgstr "Likely residential IP"
+
+msgid "Impossible de lire l'état de la messagerie : {error}"
+msgstr "Cannot read mail status: {error}"
+
+msgid "Impossible de lire l'état de la messagerie."
+msgstr "Cannot read mail status."
+
+msgid "Installation des services de messagerie"
+msgstr "Mail services installation"
+
+msgid "Installation des services de messagerie…"
+msgstr "Installing mail services…"
+
+msgid "Installer Postfix, Dovecot et OpenDKIM"
+msgstr "Install Postfix, Dovecot and OpenDKIM"
+
+msgid "Installer Postfix, Dovecot et OpenDKIM ?"
+msgstr "Install Postfix, Dovecot and OpenDKIM?"
+
+msgid "La génération de la clé DKIM a échoué"
+msgstr "DKIM key generation failed"
+
+msgid "Lancer le diagnostic"
+msgstr "Run diagnostics"
+
+msgid "Lecture de la messagerie"
+msgstr "Reading mail status"
+
+msgid "Messagerie"
+msgstr "Mail"
+
+msgid "Messagerie non configurée"
+msgstr "Mail not configured"
+
+msgid "Mot de passe de {address}"
+msgstr "Password for {address}"
+
+msgid "Mot de passe du relais (secret 0600)"
+msgstr "Relay password (0600 secret)"
+
+msgid "Mot de passe du relais requis pour le relais SMTP sortant."
+msgstr "Relay password required for the outgoing SMTP relay."
+
+msgid "Nom (avant le @, exemple : contact)"
+msgstr "Name (before the @, example: contact)"
+
+msgid "Nom d'hôte (vide = mail.<domaine>)"
+msgstr "Hostname (empty = mail.<domain>)"
+
+msgid "Non détecté — l'envoi direct peut fonctionner."
+msgstr "Not detected — direct sending may work."
+
+msgid "Non testé."
+msgstr "Not tested."
+
+msgid "Nouveau mot de passe — {address}"
+msgstr "New password — {address}"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Oui ({reason}) : l'envoi direct sera souvent refusé ou classé en indésirable."
+msgstr "Yes ({reason}): direct sending will often be refused or marked as spam."
+
+msgid "PTR correct : {ptr}."
+msgstr "Correct PTR: {ptr}."
+
+msgid "PTR de type résidentiel"
+msgstr "Residential-style PTR"
+
+msgid "PTR du domaine"
+msgstr "Domain PTR"
+
+msgid "PTR trouvé : {ptr}. Attendu : {host}."
+msgstr "PTR found: {ptr}. Expected: {host}."
+
+msgid "Port 25 sortant"
+msgstr "Outgoing port 25"
+
+msgid "Port du relais"
+msgstr "Relay port"
+
+msgid "Postfix, Dovecot et OpenDKIM sont installés."
+msgstr "Postfix, Dovecot and OpenDKIM are installed."
+
+msgid "Pour un envoi fiable, passe par un relais SMTP sortant dans la configuration ci-dessous."
+msgstr "For reliable sending, use an outgoing SMTP relay in the configuration below."
+
+msgid "Quota en Mo (0 = illimité)"
+msgstr "Quota in MB (0 = unlimited)"
+
+msgid "Redirection vers {target}"
+msgstr "Forwarding to {target}"
+
+msgid "Refus du relais ouvert vérifié."
+msgstr "Open relay refusal verified."
+
+msgid "Refuser les connexions non chiffrées"
+msgstr "Refuse unencrypted connections"
+
+msgid "Relais SMTP sortant (fournisseur)"
+msgstr "Outgoing SMTP relay (provider)"
+
+msgid "Renseigne d'abord le domaine principal."
+msgstr "Enter the main domain first."
+
+msgid "Renseigne l'adresse de redirection de l'alias."
+msgstr "Enter the alias forwarding address."
+
+msgid "Renseigne le domaine principal et choisis un site avec certificat."
+msgstr "Enter the main domain and choose a site with a certificate."
+
+msgid "Renseigne le nom du compte (avant le @)."
+msgstr "Enter the account name (before the @)."
+
+msgid "Renseigne le nom du compte."
+msgstr "Enter the account name."
+
+msgid "Rien trouvé"
+msgstr "Nothing found"
+
+msgid "SMTPS 465 (TLS implicite)"
+msgstr "SMTPS 465 (implicit TLS)"
+
+msgid "Serveur relais (exemple : smtp.fournisseur.net)"
+msgstr "Relay server (example: smtp.provider.net)"
+
+msgid "Services de messagerie"
+msgstr "Mail services"
+
+msgid "Services rechargés : {names}."
+msgstr "Services reloaded: {names}."
+
+msgid "Soumission 587 avec TLS et SASL"
+msgstr "Submission 587 with TLS and SASL"
+
+msgid "Suppression d'un compte de messagerie"
+msgstr "Mail account removal"
+
+msgid "Suppression du compte {address}…"
+msgstr "Removing account {address}…"
+
+msgid "Supprimer le compte {address} ?"
+msgstr "Remove the account {address}?"
+
+msgid "Sélecteur DKIM"
+msgstr "DKIM selector"
+
+msgid "Tous les enregistrements DNS sont corrects."
+msgstr "All DNS records are correct."
+
+msgid "Trouvé."
+msgstr "Found."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Utilisateur du relais"
+msgstr "Relay user"
+
+msgid "Valeur copiée dans le presse-papiers."
+msgstr "Value copied to clipboard."
+
+msgid "Vérification DNS de la messagerie"
+msgstr "Mail DNS verification"
+
+msgid "Vérification des enregistrements DNS…"
+msgstr "Checking DNS records…"
+
+msgid "Vérification {record}"
+msgstr "Check {record}"
+
+msgid "Vérifier maintenant"
+msgstr "Check now"
+
+msgid "Zone DNS copiée dans le presse-papiers."
+msgstr "DNS zone copied to clipboard."
+
+msgid "adresse privée ou de type résidentiel"
+msgstr "private or residential-type address"
+
+msgid "aliases : {address} → {target} ; postmap et rechargement de Postfix"
+msgstr "aliases: {address} → {target}; postmap and Postfix reload"
+
+msgid "dig n'est pas installé"
+msgstr "dig is not installed"
+
+msgid "illimité"
+msgstr "unlimited"
+
+msgid "À corriger"
+msgstr "Needs fixing"
