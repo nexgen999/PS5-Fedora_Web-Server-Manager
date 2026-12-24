@@ -1153,7 +1153,6 @@ class SiteEditor(Adw.Window):
         else:
             heading = _("Créer le site « {name} » ?").format(name=site["name"])
             confirm_label = _("Créer le site")
-        conf_rel = vhost_paths(site["name"])["apache"]["enabled"]
         conf_rel = vhost_paths(site["name"])[site["server"]]["enabled" if site["enabled"] else "disabled"]
         server_short = WEB_SERVERS[site["server"]]["short"]
         body = _(
