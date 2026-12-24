@@ -578,7 +578,12 @@ class SitesApplyTest(SitesCommon):
 
     def test_list_missing_directory(self):
         listed = execute("sites.list", {}, paths=self.paths, is_root=False, root=self.root, run=FakeRun(), which=WHICH.get)
-        self.assertEqual(listed, {"sites": [], "readable": True, "php85_installed": True})
+        self.assertEqual(listed["sites"], [])
+        self.assertTrue(listed["readable"])
+        self.assertTrue(listed["php85_installed"])
+        self.assertEqual(listed["php_versions"]["8.5"], True)
+        self.assertEqual(listed["php_versions"]["8.4"], False)
+        self.assertEqual(listed["selinux"], "disabled")
 
 
 class SiteTestActionTest(SitesCommon):
