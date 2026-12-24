@@ -156,6 +156,10 @@ def execute(
         from hostdeck.helper import container_actions
 
         return container_actions.dispatch(action, params, context)
+    if action.startswith("ftp.") or action.startswith("sftp."):
+        from hostdeck.helper import ftp_actions
+
+        return ftp_actions.dispatch(action, params, context)
     raise ActionError("unknown_action", f"Action inconnue : {action}")  # pragma: no cover
 
 
