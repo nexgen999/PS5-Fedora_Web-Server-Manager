@@ -1776,3 +1776,381 @@ msgstr "systemd est indisponible : les installations sont désactivées."
 
 msgid "Écriture autorisée"
 msgstr "Écriture autorisée"
+
+msgid "Action sur un conteneur"
+msgstr "Action sur un conteneur"
+
+msgid "Affichée dans le bandeau et le rapport de podman pull."
+msgstr "Affichée dans le bandeau et le rapport de podman pull."
+
+msgid "Arrêt du conteneur {name}…"
+msgstr "Arrêt du conteneur {name}…"
+
+msgid "Arrêter le conteneur ?"
+msgstr "Arrêter le conteneur ?"
+
+msgid "Aucun journal."
+msgstr "Aucun journal."
+
+msgid "Aucun port publié ou aucun site disponible pour exposer ce conteneur."
+msgstr "Aucun port publié ou aucun site disponible pour exposer ce conteneur."
+
+msgid "Aucun résultat dans le registre."
+msgstr "Aucun résultat dans le registre."
+
+msgid "Aucune image"
+msgstr "Aucune image"
+
+msgid "Avertissement"
+msgstr "Avertissement"
+
+msgid "Ce nom de conteneur existe déjà"
+msgstr "Ce nom de conteneur existe déjà"
+
+msgid "Choisis le site qui recevra l'emplacement proxy {path} → {target}. L'éditeur de proxy s'ouvrira prérempli."
+msgstr "Choisis le site qui recevra l'emplacement proxy {path} → {target}. L'éditeur de proxy s'ouvrira prérempli."
+
+msgid "Choix du mode Podman"
+msgstr "Choix du mode Podman"
+
+msgid "Commande : {command}"
+msgstr "Commande : {command}"
+
+msgid "Commande équivalente"
+msgstr "Commande équivalente"
+
+msgid "Conteneur : {name}"
+msgstr "Conteneur : {name}"
+
+msgid "Conteneur créé"
+msgstr "Conteneur créé"
+
+msgid "Conteneur inconnu"
+msgstr "Conteneur inconnu"
+
+msgid "Conteneur « {name} » arrêté."
+msgstr "Conteneur « {name} » arrêté."
+
+msgid "Conteneur « {name} » démarré."
+msgstr "Conteneur « {name} » démarré."
+
+msgid "Conteneur « {name} » redémarré."
+msgstr "Conteneur « {name} » redémarré."
+
+msgid "Conteneur « {name} » supprimé."
+msgstr "Conteneur « {name} » supprimé."
+
+msgid "Copier"
+msgstr "Copier"
+
+msgid "Création d'un conteneur"
+msgstr "Création d'un conteneur"
+
+msgid "Création du conteneur…"
+msgstr "Création du conteneur…"
+
+msgid "Créer"
+msgstr "Créer"
+
+msgid "Créer le conteneur"
+msgstr "Créer le conteneur"
+
+msgid "Créer le conteneur ?"
+msgstr "Créer le conteneur ?"
+
+msgid "Créer un conteneur"
+msgstr "Créer un conteneur"
+
+msgid "Créé"
+msgstr "Créé"
+
+msgid "Créé le"
+msgstr "Créé le"
+
+msgid "Démarrage du conteneur {name}…"
+msgstr "Démarrage du conteneur {name}…"
+
+msgid "Démarrer le conteneur ?"
+msgstr "Démarrer le conteneur ?"
+
+msgid "En pause"
+msgstr "En pause"
+
+msgid "Enregistrement du mode Podman…"
+msgstr "Enregistrement du mode Podman…"
+
+msgid "Exposer via un site"
+msgstr "Exposer via un site"
+
+msgid "Exposer {name} via un site"
+msgstr "Exposer {name} via un site"
+
+msgid "Fournit la commande docker en lien vers podman."
+msgstr "Fournit la commande docker en lien vers podman."
+
+msgid "HostDeck va exécuter dnf install -y {packages}, puis vérifier podman --version. Le mode rootless reste le mode par défaut."
+msgstr "HostDeck va exécuter dnf install -y {packages}, puis vérifier podman --version. Le mode rootless reste le mode par défaut."
+
+msgid "HostDeck va exécuter podman pull {image} et afficher la progression (couches copiées, manifeste)."
+msgstr "HostDeck va exécuter podman pull {image} et afficher la progression (couches copiées, manifeste)."
+
+msgid "HostDeck va exécuter podman restart {name} puis vérifier que le conteneur tourne."
+msgstr "HostDeck va exécuter podman restart {name} puis vérifier que le conteneur tourne."
+
+msgid "HostDeck va exécuter podman start {name} puis vérifier que le conteneur tourne."
+msgstr "HostDeck va exécuter podman start {name} puis vérifier que le conteneur tourne."
+
+msgid "HostDeck va exécuter podman stop {name} puis vérifier l'arrêt. Le service rendu par le conteneur sera indisponible."
+msgstr "HostDeck va exécuter podman stop {name} puis vérifier l'arrêt. Le service rendu par le conteneur sera indisponible."
+
+msgid "HostDeck va sauvegarder la configuration puis exécuter podman rm -f {name}. Cette action est irréversible."
+msgstr "HostDeck va sauvegarder la configuration puis exécuter podman rm -f {name}. Cette action est irréversible."
+
+msgid "HostDeck va sauvegarder la configuration puis exécuter podman rmi {image}. La suppression est refusée si un conteneur utilise cette image."
+msgstr "HostDeck va sauvegarder la configuration puis exécuter podman rmi {image}. La suppression est refusée si un conteneur utilise cette image."
+
+msgid "Image (exemple nginx:latest)"
+msgstr "Image (exemple nginx:latest)"
+
+msgid "Image inconnue"
+msgstr "Image inconnue"
+
+msgid "Image téléchargée : {image}"
+msgstr "Image téléchargée : {image}"
+
+msgid "Image utilisée par un conteneur"
+msgstr "Image utilisée par un conteneur"
+
+msgid "Image {image} · {state}"
+msgstr "Image {image} · {state}"
+
+msgid "Image « {image} » supprimée."
+msgstr "Image « {image} » supprimée."
+
+msgid "Images"
+msgstr "Images"
+
+msgid "Impossible de lire la liste des sites pour le proxy."
+msgstr "Impossible de lire la liste des sites pour le proxy."
+
+msgid "Impossible de lire les conteneurs : {error}"
+msgstr "Impossible de lire les conteneurs : {error}"
+
+msgid "Impossible de lire les conteneurs gérés par Podman."
+msgstr "Impossible de lire les conteneurs gérés par Podman."
+
+msgid "Impossible de lister les conteneurs."
+msgstr "Impossible de lister les conteneurs."
+
+msgid "Impossible de lister les images."
+msgstr "Impossible de lister les images."
+
+msgid "Installation de Podman"
+msgstr "Installation de Podman"
+
+msgid "Installation de Podman…"
+msgstr "Installation de Podman…"
+
+msgid "Installer Podman"
+msgstr "Installer Podman"
+
+msgid "Installer Podman ?"
+msgstr "Installer Podman ?"
+
+msgid "Installer aussi podman-docker (option)"
+msgstr "Installer aussi podman-docker (option)"
+
+msgid "Invalide : {error}"
+msgstr "Invalide : {error}"
+
+msgid "Journaux"
+msgstr "Journaux"
+
+msgid "Journaux copiés dans le presse-papiers."
+msgstr "Journaux copiés dans le presse-papiers."
+
+msgid "Journaux — {name}"
+msgstr "Journaux — {name}"
+
+msgid "Le téléchargement de l'image a échoué"
+msgstr "Le téléchargement de l'image a échoué"
+
+msgid "Lecture des conteneurs Podman"
+msgstr "Lecture des conteneurs Podman"
+
+msgid "Lecture des journaux d'un conteneur"
+msgstr "Lecture des journaux d'un conteneur"
+
+msgid "Lecture des journaux de {name}…"
+msgstr "Lecture des journaux de {name}…"
+
+msgid "Les conteneurs créés en mode rootful ne seront plus listés en mode rootless. Le mode rootless est le mode recommandé."
+msgstr "Les conteneurs créés en mode rootful ne seront plus listés en mode rootless. Le mode rootless est le mode recommandé."
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "Mémoire estimée"
+msgstr "Mémoire estimée"
+
+msgid "Nom du conteneur"
+msgstr "Nom du conteneur"
+
+msgid "Ouvre la page Sites pour gérer les emplacements proxy."
+msgstr "Ouvre la page Sites pour gérer les emplacements proxy."
+
+msgid "Passer Podman en mode rootful ?"
+msgstr "Passer Podman en mode rootful ?"
+
+msgid "Passer en mode rootful"
+msgstr "Passer en mode rootful"
+
+msgid "Passer en rootful"
+msgstr "Passer en rootful"
+
+msgid "Podman"
+msgstr "Podman"
+
+msgid "Podman est déjà dans ce mode."
+msgstr "Podman est déjà dans ce mode."
+
+msgid "Podman est installé : {version}."
+msgstr "Podman est installé : {version}."
+
+msgid "Podman est passé en mode rootful. Les conteneurs tournent désormais avec les droits root."
+msgstr "Podman est passé en mode rootful. Les conteneurs tournent désormais avec les droits root."
+
+msgid "Podman est revenu en mode rootless."
+msgstr "Podman est revenu en mode rootless."
+
+msgid "Podman n'est pas installé"
+msgstr "Podman n'est pas installé"
+
+msgid "Ports (hôte:conteneur, séparés par des virgules)"
+msgstr "Ports (hôte:conteneur, séparés par des virgules)"
+
+msgid "Ports publiés"
+msgstr "Ports publiés"
+
+msgid "Progression du téléchargement"
+msgstr "Progression du téléchargement"
+
+msgid "Recherche d'image"
+msgstr "Recherche d'image"
+
+msgid "Recherche dans le registre…"
+msgstr "Recherche dans le registre…"
+
+msgid "Recherche dans un registre, téléchargement par podman pull avec progression, suppression refusée si un conteneur utilise l'image."
+msgstr "Recherche dans un registre, téléchargement par podman pull avec progression, suppression refusée si un conteneur utilise l'image."
+
+msgid "Rechercher"
+msgstr "Rechercher"
+
+msgid "Rechercher une image (exemple nginx)"
+msgstr "Rechercher une image (exemple nginx)"
+
+msgid "Redémarrage"
+msgstr "Redémarrage"
+
+msgid "Redémarrage du conteneur {name}…"
+msgstr "Redémarrage du conteneur {name}…"
+
+msgid "Redémarrer le conteneur ?"
+msgstr "Redémarrer le conteneur ?"
+
+msgid "Renseigne l'image et le nom du conteneur."
+msgstr "Renseigne l'image et le nom du conteneur."
+
+msgid "Revenir en mode rootless"
+msgstr "Revenir en mode rootless"
+
+msgid "Revenir en mode rootless ?"
+msgstr "Revenir en mode rootless ?"
+
+msgid "Revenir en rootless"
+msgstr "Revenir en rootless"
+
+msgid "Rootful (avec les droits root)"
+msgstr "Rootful (avec les droits root)"
+
+msgid "Rootless (sans droits root)"
+msgstr "Rootless (sans droits root)"
+
+msgid "Résultats pour {term}"
+msgstr "Résultats pour {term}"
+
+msgid "Saisis le nom de l'image à télécharger (exemple nginx:latest)."
+msgstr "Saisis le nom de l'image à télécharger (exemple nginx:latest)."
+
+msgid "Saisis un terme de recherche (exemple nginx)."
+msgstr "Saisis un terme de recherche (exemple nginx)."
+
+msgid "Sauvegarde : {backup}"
+msgstr "Sauvegarde : {backup}"
+
+msgid "Suppression"
+msgstr "Suppression"
+
+msgid "Suppression d'une image Podman"
+msgstr "Suppression d'une image Podman"
+
+msgid "Suppression de l'image {image}…"
+msgstr "Suppression de l'image {image}…"
+
+msgid "Suppression du conteneur {name}…"
+msgstr "Suppression du conteneur {name}…"
+
+msgid "Supprimer l'image ?"
+msgstr "Supprimer l'image ?"
+
+msgid "Supprimer le conteneur ?"
+msgstr "Supprimer le conteneur ?"
+
+msgid "Taille"
+msgstr "Taille"
+
+msgid "Taille {size} · créée le {date}"
+msgstr "Taille {size} · créée le {date}"
+
+msgid "Télécharge une image avec podman pull ou crée un conteneur."
+msgstr "Télécharge une image avec podman pull ou crée un conteneur."
+
+msgid "Téléchargement d'image Podman"
+msgstr "Téléchargement d'image Podman"
+
+msgid "Téléchargement de l'image {image}…"
+msgstr "Téléchargement de l'image {image}…"
+
+msgid "Téléchargement terminé"
+msgstr "Téléchargement terminé"
+
+msgid "Télécharger"
+msgstr "Télécharger"
+
+msgid "Télécharger l'image"
+msgstr "Télécharger l'image"
+
+msgid "Télécharger l'image ?"
+msgstr "Télécharger l'image ?"
+
+msgid "Utiliser"
+msgstr "Utiliser"
+
+msgid "Variables d'environnement (une par ligne, CLE=valeur)"
+msgstr "Variables d'environnement (une par ligne, CLE=valeur)"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Version de Podman illisible."
+msgstr "Version de Podman illisible."
+
+msgid "Volumes (un par ligne, chemin_hôte:chemin_conteneur[:ro])"
+msgstr "Volumes (un par ligne, chemin_hôte:chemin_conteneur[:ro])"
+
+msgid "{value} Mo"
+msgstr "{value} Mo"
+
+msgid "Étapes de progression : {steps}"
+msgstr "Étapes de progression : {steps}"
