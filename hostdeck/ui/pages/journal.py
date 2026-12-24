@@ -1,9 +1,7 @@
-"""Journal des commandes : lecture, filtre, détail et export."""
+"""Journal des commandes : lecture, filtre par résultat et par portée, détail et export .txt."""
 
 from __future__ import annotations
 
-import json
-from datetime import datetime
 from pathlib import Path
 
 import gi
@@ -13,13 +11,20 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from hostdeck.engine.demo import demo_journal_entries  # noqa: E402
-from hostdeck.engine.journal import JournalEntry, now_iso  # noqa: E402
+from hostdeck.engine.journal import (  # noqa: E402
+    MAX_JOURNAL_BYTES,
+    ROTATE_KEEP,
+    JournalEntry,
+    action_scope,
+    format_size,
+)
 from hostdeck.i18n import _  # noqa: E402
 from hostdeck.ui.widgets import action_label, esc, format_timestamp, make_pill  # noqa: E402
 
 FILTER_ALL = 0
 FILTER_OK = 1
 FILTER_FAILED = 2
+SCOPE_ALL = 0
 
 
 class JournalPage(Gtk.Box):
@@ -29,6 +34,7 @@ class JournalPage(Gtk.Box):
         self._entries: list[JournalEntry] = []
         self._filtered: list[JournalEntry] = []
         self._rows: list[Gtk.Widget] = []
+        self._scopes: list[str] = []
 
         toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         toolbar.set_margin_top(12)
@@ -47,6 +53,11 @@ class JournalPage(Gtk.Box):
         self._filter.connect("notify::selected", self._on_filter_changed)
         toolbar.append(self._filter)
 
+        self._scope = Gtk.DropDown.new_from_strings([_("Toutes les portées")])
+        self._scope.set_tooltip_text(_("Filtrer par portée"))
+        self._scope.connect("notify::selected", self._on_filter_changed)
+        toolbar.append(self._scope)
+
         refresh_button = Gtk.Button.new_from_icon_name("view-refresh-symbolic")
         refresh_button.set_tooltip_text(_("Actualiser"))
         refresh_button.connect("clicked", lambda *_: self.refresh())
@@ -58,6 +69,14 @@ class JournalPage(Gtk.Box):
         toolbar.append(export_button)
 
         self.append(toolbar)
+
+        self._info = Gtk.Label()
+        self._info.add_css_class("dim-label")
+        self._info.set_halign(Gtk.Align.START)
+        self._info.set_margin_start(12)
+        self._info.set_margin_end(12)
+        self._info.set_margin_bottom(6)
+        self.append(self._info)
 
         self._stack = Gtk.Stack()
         self._stack.set_vexpand(True)
@@ -86,7 +105,38 @@ class JournalPage(Gtk.Box):
             self._entries = demo_journal_entries()
         else:
             self._entries = self._window.journal.read(limit=200)
+        self._refresh_scopes()
+        self._refresh_info()
         self._apply_filter()
+
+    def _refresh_scopes(self) -> None:
+        selected = self._scope.get_selected()
+        previous = self._scopes[selected - 1] if 0 < selected <= len(self._scopes) else None
+        found = sorted({action_scope(entry.action) for entry in self._entries})
+        if found != self._scopes:
+            self._scopes = found
+            labels = [_("Toutes les portées")] + found
+            self._scope.set_model(Gtk.StringList.new(labels))
+            index = SCOPE_ALL
+            if previous in found:
+                index = found.index(previous) + 1
+            self._scope.set_selected(index)
+
+    def _refresh_info(self) -> None:
+        path: Path | None = self._window.paths.journal_user
+        size = None
+        try:
+            if path is not None and path.exists():
+                size = path.stat().st_size
+        except OSError:
+            size = None
+        size_text = format_size(size) if size is not None else "—"
+        limit_text = format_size(MAX_JOURNAL_BYTES)
+        self._info.set_text(
+            _("Taille du journal : {size}").format(size=size_text)
+            + " · "
+            + _("Rotation : à {limit} Mo, {keep} fichiers conservés").format(limit=limit_text, keep=ROTATE_KEEP)
+        )
 
     def _on_filter_changed(self, *_args) -> None:
         self._apply_filter()
@@ -94,15 +144,26 @@ class JournalPage(Gtk.Box):
     def _apply_filter(self) -> None:
         query = (self._search.get_text() or "").strip().lower()
         mode = self._filter.get_selected()
+        selected = self._scope.get_selected()
+        scope = self._scopes[selected - 1] if 0 < selected <= len(self._scopes) else None
         filtered: list[JournalEntry] = []
         for entry in self._entries:
             if mode == FILTER_OK and not entry.ok:
                 continue
             if mode == FILTER_FAILED and entry.ok:
                 continue
+            if scope is not None and action_scope(entry.action) != scope:
+                continue
             if query:
                 haystack = " ".join(
-                    [entry.action, action_label(entry.action), entry.command, entry.user, entry.error or ""]
+                    [
+                        entry.action,
+                        action_label(entry.action),
+                        action_scope(entry.action),
+                        entry.command,
+                        entry.user,
+                        entry.error or "",
+                    ]
                 ).lower()
                 if query not in haystack:
                     continue
@@ -133,7 +194,7 @@ class JournalPage(Gtk.Box):
     def _build_row(self, entry: JournalEntry) -> Adw.ExpanderRow:
         row = Adw.ExpanderRow()
         row.set_title(esc(action_label(entry.action)))
-        subtitle_parts = [format_timestamp(entry.ts)]
+        subtitle_parts = [format_timestamp(entry.ts), action_scope(entry.action)]
         if entry.command:
             subtitle_parts.append(entry.command)
         row.set_subtitle(esc(" · ".join(subtitle_parts)))
@@ -171,19 +232,13 @@ class JournalPage(Gtk.Box):
     def _on_export(self, *_args) -> None:
         try:
             if self._window.demo:
-                stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-                destination: Path = self._window.paths.exports_dir / f"journal-{stamp}.json"
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                payload = {
-                    "application": "HostDeck",
-                    "exported_at": now_iso(),
-                    "demo": True,
-                    "entries": [entry.to_dict() for entry in reversed(self._entries)],
-                }
-                destination.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+                destination = self._window.journal.export_text(self._entries)
             else:
-                destination = self._window.journal.export()
+                destination = self._window.journal.export_text(self._filtered if self._filtered else None)
+            size = destination.stat().st_size
         except OSError as exc:
             self._window.toast(_("Export impossible : {error}").format(error=str(exc)))
             return
-        self._window.toast(_("Journal exporté vers {path}").format(path=str(destination)))
+        self._window.toast(
+            _("Journal exporté vers {path} ({size})").format(path=str(destination), size=format_size(size))
+        )
