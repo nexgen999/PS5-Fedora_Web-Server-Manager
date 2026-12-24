@@ -2392,3 +2392,360 @@ msgstr "Écriture autorisée (sinon lecture seule)"
 
 msgid "écriture autorisée"
 msgstr "écriture autorisée"
+
+msgid "Accessible : la connexion TCP sortante sur le port 25 fonctionne."
+msgstr "Accessible : la connexion TCP sortante sur le port 25 fonctionne."
+
+msgid "Adresse IP publique de la machine"
+msgstr "Adresse IP publique de la machine"
+
+msgid "Adresse de redirection (alias)"
+msgstr "Adresse de redirection (alias)"
+
+msgid "Alias {address} créé."
+msgstr "Alias {address} créé."
+
+msgid "Aperçu de /etc/postfix/main.cf généré avant validation."
+msgstr "Aperçu de /etc/postfix/main.cf généré avant validation."
+
+msgid "Aucun PTR : demande à ton fournisseur d'accès de le créer vers {host}."
+msgstr "Aucun PTR : demande à ton fournisseur d'accès de le créer vers {host}."
+
+msgid "Aucun service n'était actif : la configuration sera appliquée au démarrage."
+msgstr "Aucun service n'était actif : la configuration sera appliquée au démarrage."
+
+msgid "Aucune clé DKIM pour ce domaine : clique sur « Générer la clé DKIM »."
+msgstr "Aucune clé DKIM pour ce domaine : clique sur « Générer la clé DKIM »."
+
+msgid "Bloqué"
+msgstr "Bloqué"
+
+msgid "Bloqué ou inaccessible : utilise un relais SMTP sortant."
+msgstr "Bloqué ou inaccessible : utilise un relais SMTP sortant."
+
+msgid "Boîte aux lettres"
+msgstr "Boîte aux lettres"
+
+msgid "Boîte de redirection (alias)"
+msgstr "Boîte de redirection (alias)"
+
+msgid "Boîte · quota {quota} Mo · dossier {home}"
+msgstr "Boîte · quota {quota} Mo · dossier {home}"
+
+msgid "Boîtes et redirections"
+msgstr "Boîtes et redirections"
+
+msgid "Certains enregistrements DNS sont à corriger."
+msgstr "Certains enregistrements DNS sont à corriger."
+
+msgid "Certificat du site introuvable."
+msgstr "Certificat du site introuvable."
+
+msgid "Changement de mot de passe messagerie"
+msgstr "Changement de mot de passe messagerie"
+
+msgid "Changement du mot de passe de {address}…"
+msgstr "Changement du mot de passe de {address}…"
+
+msgid "Changer le mot de passe de {address} ?"
+msgstr "Changer le mot de passe de {address} ?"
+
+msgid "Clique sur « Lancer le diagnostic » pour tester l'envoi direct."
+msgstr "Clique sur « Lancer le diagnostic » pour tester l'envoi direct."
+
+msgid "Clé DKIM"
+msgstr "Clé DKIM"
+
+msgid "Clé DKIM générée : ajoute l'enregistrement TXT {record}."
+msgstr "Clé DKIM générée : ajoute l'enregistrement TXT {record}."
+
+msgid "Compte {address} supprimé."
+msgstr "Compte {address} supprimé."
+
+msgid "Compte {address} supprimé. Dossier mail sauvegardé : {path}."
+msgstr "Compte {address} supprimé. Dossier mail sauvegardé : {path}."
+
+msgid "Configuration de la messagerie"
+msgstr "Configuration de la messagerie"
+
+msgid "Configuration de messagerie enregistrée"
+msgstr "Configuration de messagerie enregistrée"
+
+msgid "Configuration guidée"
+msgstr "Configuration guidée"
+
+msgid "Conseil"
+msgstr "Conseil"
+
+msgid "Contrôles de sécurité à revoir : {ids}."
+msgstr "Contrôles de sécurité à revoir : {ids}."
+
+msgid "Copier la zone DNS"
+msgstr "Copier la zone DNS"
+
+msgid "Création d'un compte de messagerie"
+msgstr "Création d'un compte de messagerie"
+
+msgid "Création du compte de messagerie…"
+msgstr "Création du compte de messagerie…"
+
+msgid "Crée une boîte ou un alias avec le formulaire ci-dessous."
+msgstr "Crée une boîte ou un alias avec le formulaire ci-dessous."
+
+msgid "Créer l'alias {local} ?"
+msgstr "Créer l'alias {local} ?"
+
+msgid "Créer la boîte {local} ?"
+msgstr "Créer la boîte {local} ?"
+
+msgid "Créer le compte"
+msgstr "Créer le compte"
+
+msgid "Créer un compte de messagerie"
+msgstr "Créer un compte de messagerie"
+
+msgid "DKIM et DNS"
+msgstr "DKIM et DNS"
+
+msgid "Diagnostic"
+msgstr "Diagnostic"
+
+msgid "Diagnostic de la messagerie"
+msgstr "Diagnostic de la messagerie"
+
+msgid "Diagnostic de la messagerie…"
+msgstr "Diagnostic de la messagerie…"
+
+msgid "Direct (port 25 sortant)"
+msgstr "Direct (port 25 sortant)"
+
+msgid "Domaine principal (exemple : example.org)"
+msgstr "Domaine principal (exemple : example.org)"
+
+msgid "Démarrage automatique — {name}"
+msgstr "Démarrage automatique — {name}"
+
+msgid "Enregistrement de la configuration de messagerie…"
+msgstr "Enregistrement de la configuration de messagerie…"
+
+msgid "Enregistrer la configuration de messagerie ?"
+msgstr "Enregistrer la configuration de messagerie ?"
+
+msgid "Envoi du courrier"
+msgstr "Envoi du courrier"
+
+msgid "Génération de la clé DKIM"
+msgstr "Génération de la clé DKIM"
+
+msgid "Génération de la clé DKIM…"
+msgstr "Génération de la clé DKIM…"
+
+msgid "Générer"
+msgstr "Générer"
+
+msgid "Générer la clé DKIM"
+msgstr "Générer la clé DKIM"
+
+msgid "Générer la clé DKIM pour {domain} ?"
+msgstr "Générer la clé DKIM pour {domain} ?"
+
+msgid "HostDeck va retirer l'alias {address} de la configuration puis recharger Postfix s'il est actif."
+msgstr "HostDeck va retirer l'alias {address} de la configuration puis recharger Postfix s'il est actif."
+
+msgid "IMAPS 993 (IMAP chiffré uniquement)"
+msgstr "IMAPS 993 (IMAP chiffré uniquement)"
+
+msgid "IP résidentielle probable"
+msgstr "IP résidentielle probable"
+
+msgid "Impossible de lire l'état de la messagerie : {error}"
+msgstr "Impossible de lire l'état de la messagerie : {error}"
+
+msgid "Impossible de lire l'état de la messagerie."
+msgstr "Impossible de lire l'état de la messagerie."
+
+msgid "Installation des services de messagerie"
+msgstr "Installation des services de messagerie"
+
+msgid "Installation des services de messagerie…"
+msgstr "Installation des services de messagerie…"
+
+msgid "Installer Postfix, Dovecot et OpenDKIM"
+msgstr "Installer Postfix, Dovecot et OpenDKIM"
+
+msgid "Installer Postfix, Dovecot et OpenDKIM ?"
+msgstr "Installer Postfix, Dovecot et OpenDKIM ?"
+
+msgid "La génération de la clé DKIM a échoué"
+msgstr "La génération de la clé DKIM a échoué"
+
+msgid "Lancer le diagnostic"
+msgstr "Lancer le diagnostic"
+
+msgid "Lecture de la messagerie"
+msgstr "Lecture de la messagerie"
+
+msgid "Messagerie"
+msgstr "Messagerie"
+
+msgid "Messagerie non configurée"
+msgstr "Messagerie non configurée"
+
+msgid "Mot de passe de {address}"
+msgstr "Mot de passe de {address}"
+
+msgid "Mot de passe du relais (secret 0600)"
+msgstr "Mot de passe du relais (secret 0600)"
+
+msgid "Mot de passe du relais requis pour le relais SMTP sortant."
+msgstr "Mot de passe du relais requis pour le relais SMTP sortant."
+
+msgid "Nom (avant le @, exemple : contact)"
+msgstr "Nom (avant le @, exemple : contact)"
+
+msgid "Nom d'hôte (vide = mail.<domaine>)"
+msgstr "Nom d'hôte (vide = mail.<domaine>)"
+
+msgid "Non détecté — l'envoi direct peut fonctionner."
+msgstr "Non détecté — l'envoi direct peut fonctionner."
+
+msgid "Non testé."
+msgstr "Non testé."
+
+msgid "Nouveau mot de passe — {address}"
+msgstr "Nouveau mot de passe — {address}"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Oui ({reason}) : l'envoi direct sera souvent refusé ou classé en indésirable."
+msgstr "Oui ({reason}) : l'envoi direct sera souvent refusé ou classé en indésirable."
+
+msgid "PTR correct : {ptr}."
+msgstr "PTR correct : {ptr}."
+
+msgid "PTR de type résidentiel"
+msgstr "PTR de type résidentiel"
+
+msgid "PTR du domaine"
+msgstr "PTR du domaine"
+
+msgid "PTR trouvé : {ptr}. Attendu : {host}."
+msgstr "PTR trouvé : {ptr}. Attendu : {host}."
+
+msgid "Port 25 sortant"
+msgstr "Port 25 sortant"
+
+msgid "Port du relais"
+msgstr "Port du relais"
+
+msgid "Postfix, Dovecot et OpenDKIM sont installés."
+msgstr "Postfix, Dovecot et OpenDKIM sont installés."
+
+msgid "Pour un envoi fiable, passe par un relais SMTP sortant dans la configuration ci-dessous."
+msgstr "Pour un envoi fiable, passe par un relais SMTP sortant dans la configuration ci-dessous."
+
+msgid "Quota en Mo (0 = illimité)"
+msgstr "Quota en Mo (0 = illimité)"
+
+msgid "Redirection vers {target}"
+msgstr "Redirection vers {target}"
+
+msgid "Refus du relais ouvert vérifié."
+msgstr "Refus du relais ouvert vérifié."
+
+msgid "Refuser les connexions non chiffrées"
+msgstr "Refuser les connexions non chiffrées"
+
+msgid "Relais SMTP sortant (fournisseur)"
+msgstr "Relais SMTP sortant (fournisseur)"
+
+msgid "Renseigne d'abord le domaine principal."
+msgstr "Renseigne d'abord le domaine principal."
+
+msgid "Renseigne l'adresse de redirection de l'alias."
+msgstr "Renseigne l'adresse de redirection de l'alias."
+
+msgid "Renseigne le domaine principal et choisis un site avec certificat."
+msgstr "Renseigne le domaine principal et choisis un site avec certificat."
+
+msgid "Renseigne le nom du compte (avant le @)."
+msgstr "Renseigne le nom du compte (avant le @)."
+
+msgid "Renseigne le nom du compte."
+msgstr "Renseigne le nom du compte."
+
+msgid "Rien trouvé"
+msgstr "Rien trouvé"
+
+msgid "SMTPS 465 (TLS implicite)"
+msgstr "SMTPS 465 (TLS implicite)"
+
+msgid "Serveur relais (exemple : smtp.fournisseur.net)"
+msgstr "Serveur relais (exemple : smtp.fournisseur.net)"
+
+msgid "Services de messagerie"
+msgstr "Services de messagerie"
+
+msgid "Services rechargés : {names}."
+msgstr "Services rechargés : {names}."
+
+msgid "Soumission 587 avec TLS et SASL"
+msgstr "Soumission 587 avec TLS et SASL"
+
+msgid "Suppression d'un compte de messagerie"
+msgstr "Suppression d'un compte de messagerie"
+
+msgid "Suppression du compte {address}…"
+msgstr "Suppression du compte {address}…"
+
+msgid "Supprimer le compte {address} ?"
+msgstr "Supprimer le compte {address} ?"
+
+msgid "Sélecteur DKIM"
+msgstr "Sélecteur DKIM"
+
+msgid "Tous les enregistrements DNS sont corrects."
+msgstr "Tous les enregistrements DNS sont corrects."
+
+msgid "Trouvé."
+msgstr "Trouvé."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Utilisateur du relais"
+msgstr "Utilisateur du relais"
+
+msgid "Valeur copiée dans le presse-papiers."
+msgstr "Valeur copiée dans le presse-papiers."
+
+msgid "Vérification DNS de la messagerie"
+msgstr "Vérification DNS de la messagerie"
+
+msgid "Vérification des enregistrements DNS…"
+msgstr "Vérification des enregistrements DNS…"
+
+msgid "Vérification {record}"
+msgstr "Vérification {record}"
+
+msgid "Vérifier maintenant"
+msgstr "Vérifier maintenant"
+
+msgid "Zone DNS copiée dans le presse-papiers."
+msgstr "Zone DNS copiée dans le presse-papiers."
+
+msgid "adresse privée ou de type résidentiel"
+msgstr "adresse privée ou de type résidentiel"
+
+msgid "aliases : {address} → {target} ; postmap et rechargement de Postfix"
+msgstr "aliases : {address} → {target} ; postmap et rechargement de Postfix"
+
+msgid "dig n'est pas installé"
+msgstr "dig n'est pas installé"
+
+msgid "illimité"
+msgstr "illimité"
+
+msgid "À corriger"
+msgstr "À corriger"
