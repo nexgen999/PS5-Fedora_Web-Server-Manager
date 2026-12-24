@@ -69,6 +69,15 @@ ACTION_LABELS = {
     "sftp.account.create": N_("Création d'un compte SFTP"),
     "ftp.account.password": N_("Changement de mot de passe FTP"),
     "ftp.account.remove": N_("Suppression d'un compte FTP"),
+    "mail.list": N_("Lecture de la messagerie"),
+    "mail.diagnose": N_("Diagnostic de la messagerie"),
+    "mail.install": N_("Installation des services de messagerie"),
+    "mail.configure": N_("Configuration de la messagerie"),
+    "mail.account.create": N_("Création d'un compte de messagerie"),
+    "mail.account.password": N_("Changement de mot de passe messagerie"),
+    "mail.account.remove": N_("Suppression d'un compte de messagerie"),
+    "mail.dkim.generate": N_("Génération de la clé DKIM"),
+    "mail.dns.verify": N_("Vérification DNS de la messagerie"),
 }
 
 ERROR_TITLES = {
@@ -131,6 +140,9 @@ ERROR_TITLES = {
     "account_exists": N_("Ce compte existe déjà"),
     "unknown_account": N_("Compte inconnu"),
     "sshd_unavailable": N_("sshd n'est pas installé"),
+    "mail_not_configured": N_("Messagerie non configurée"),
+    "dig_unavailable": N_("dig n'est pas installé"),
+    "openssl_failed": N_("La génération de la clé DKIM a échoué"),
     "internal_error": N_("Erreur interne"),
 }
 

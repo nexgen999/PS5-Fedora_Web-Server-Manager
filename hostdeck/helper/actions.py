@@ -90,6 +90,14 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
         "etc/systemd/system/vsftpd.service.d",
         "etc/ssh/sshd_config.d/hostdeck-sftp.conf",
     ),
+    "mail": (
+        "etc/hostdeck/mail",
+        "etc/hostdeck/secrets",
+        "etc/postfix/main.cf",
+        "etc/postfix/master.cf",
+        "etc/dovecot/local.conf",
+        "etc/opendkim.conf",
+    ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
 
@@ -153,4 +161,13 @@ ACTIONS: dict[str, ActionSpec] = {
     "sftp.account.create": ActionSpec("sftp.account.create", needs_root=True, privileged=True),
     "ftp.account.password": ActionSpec("ftp.account.password", needs_root=True, privileged=True),
     "ftp.account.remove": ActionSpec("ftp.account.remove", needs_root=True, privileged=True),
+    "mail.list": ActionSpec("mail.list", needs_root=False, privileged=False),
+    "mail.diagnose": ActionSpec("mail.diagnose", needs_root=True, privileged=True),
+    "mail.install": ActionSpec("mail.install", needs_root=True, privileged=True),
+    "mail.configure": ActionSpec("mail.configure", needs_root=True, privileged=True),
+    "mail.account.create": ActionSpec("mail.account.create", needs_root=True, privileged=True),
+    "mail.account.password": ActionSpec("mail.account.password", needs_root=True, privileged=True),
+    "mail.account.remove": ActionSpec("mail.account.remove", needs_root=True, privileged=True),
+    "mail.dkim.generate": ActionSpec("mail.dkim.generate", needs_root=True, privileged=True),
+    "mail.dns.verify": ActionSpec("mail.dns.verify", needs_root=True, privileged=True),
 }
