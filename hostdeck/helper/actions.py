@@ -53,6 +53,13 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
         "etc/httpd/conf.d",
         "etc/nginx/conf.d",
         "etc/php-fpm.d",
+        "etc/opt/remi",
+    ),
+    "php": (
+        "etc/php.d",
+        "etc/php-fpm.d",
+        "etc/opt/remi",
+        "etc/hostdeck/php",
     ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
@@ -74,4 +81,9 @@ ACTIONS: dict[str, ActionSpec] = {
     "site.test": ActionSpec("site.test", needs_root=True, privileged=True),
     "php85.install": ActionSpec("php85.install", needs_root=True, privileged=True),
     "selinux.fcontext": ActionSpec("selinux.fcontext", needs_root=True, privileged=True),
+    "php.list": ActionSpec("php.list", needs_root=False, privileged=False),
+    "php.install": ActionSpec("php.install", needs_root=True, privileged=True),
+    "php.configure": ActionSpec("php.configure", needs_root=True, privileged=True),
+    "php.extensions.install": ActionSpec("php.extensions.install", needs_root=True, privileged=True),
+    "php.test": ActionSpec("php.test", needs_root=True, privileged=True),
 }
