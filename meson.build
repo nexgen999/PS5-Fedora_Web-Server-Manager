@@ -26,8 +26,18 @@ install_data(
   install_mode: 'rwxr-xr-x',
 )
 install_data(
+  'bin/hostdeck-uninstall',
+  install_dir: bindir,
+  install_mode: 'rwxr-xr-x',
+)
+install_data(
   'bin/hostdeck-helper',
   install_dir: libexecdir / 'hostdeck',
+  install_mode: 'rwxr-xr-x',
+)
+install_data(
+  'tools/uninstall.sh',
+  install_dir: datadir / 'hostdeck',
   install_mode: 'rwxr-xr-x',
 )
 

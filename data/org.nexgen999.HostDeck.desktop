@@ -10,3 +10,10 @@ Categories=System;Network;Settings;
 Keywords=serveur;web;apache;nginx;php;mariadb;wordpress;podman;ftp;mail;
 Keywords[en]=server;web;apache;nginx;php;mariadb;wordpress;podman;ftp;mail;
 StartupNotify=true
+Actions=Uninstall;
+
+[Desktop Action Uninstall]
+Name=Désinstaller HostDeck
+Name[en]=Uninstall HostDeck
+Exec=hostdeck-uninstall
+Icon=user-trash-symbolic
