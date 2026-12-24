@@ -140,6 +140,10 @@ def execute(
         from hostdeck.helper import php_actions
 
         return php_actions.dispatch(action, params, context)
+    if action.startswith("db."):
+        from hostdeck.helper import db_actions
+
+        return db_actions.dispatch(action, params, context)
     raise ActionError("unknown_action", f"Action inconnue : {action}")  # pragma: no cover
 
 
