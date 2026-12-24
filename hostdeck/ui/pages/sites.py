@@ -17,6 +17,8 @@ from hostdeck.engine.sites import (  # noqa: E402
     PHP_PACKAGES,
     SiteValidationError,
     collect_sites,
+    normalize_proxies,
+    normalize_proxy_location,
     normalize_site,
     pool_file,
     render_pool,
@@ -52,6 +54,7 @@ class SitesPage(Gtk.Box):
         self._groups: list[Adw.PreferencesGroup] = []
         self.editor: "SiteEditor | None" = None
         self.db_link: "DbLinkWindow | None" = None
+        self.proxy_editor: "ProxyEditor | None" = None
 
         self._banner = Adw.Banner(title="")
         self._banner.set_revealed(False)
@@ -318,11 +321,47 @@ class SitesPage(Gtk.Box):
 
         if cert == "none":
             https_text = _("Aucun certificat")
-        elif site.get("redirect_https"):
-            https_text = _("Certificat auto-signé · redirection HTTP → HTTPS activée")
         else:
-            https_text = _("Certificat auto-signé · redirection HTTP → HTTPS désactivée")
+            if cert == "letsencrypt":
+                cert_label = _("Certificat Let's Encrypt")
+            else:
+                cert_label = _("Certificat auto-signé")
+            if site.get("redirect_https"):
+                https_text = _("{cert} · redirection HTTP → HTTPS activée").format(cert=cert_label)
+            else:
+                https_text = _("{cert} · redirection HTTP → HTTPS désactivée").format(cert=cert_label)
         group.add(make_info_row(_("HTTPS"), https_text))
+
+        proxies = site.get("proxies") if isinstance(site.get("proxies"), list) else []
+        if proxies:
+            proxy_lines = []
+            for loc in proxies:
+                if not isinstance(loc, dict):
+                    continue
+                suffix = " · WebSocket" if loc.get("websocket", True) else ""
+                proxy_lines.append(f"{loc.get('path', '')} → {loc.get('target', '')}{suffix}")
+            proxy_text = "\n".join(proxy_lines) or _("Aucun")
+        else:
+            proxy_text = _("Aucun")
+        proxy_row = make_info_row(_("Emplacements proxy"), proxy_text)
+        group.add(proxy_row)
+        proxy_buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        proxy_buttons.set_halign(Gtk.Align.END)
+        proxy_buttons.set_margin_top(9)
+        proxy_buttons.set_margin_bottom(9)
+        proxy_buttons.set_margin_start(12)
+        proxy_buttons.set_margin_end(12)
+        proxy_buttons.append(
+            self._make_button(
+                _("Gérer les emplacements proxy"),
+                None,
+                lambda s=site: self._on_edit_proxies(s),
+            )
+        )
+        proxy_pref = Adw.PreferencesRow()
+        proxy_pref.set_activatable(False)
+        proxy_pref.set_child(proxy_buttons)
+        group.add(proxy_pref)
 
         databases = [item for item in data.get("databases", []) if isinstance(item, dict)]
         linked = next((item for item in databases if item.get("site") == site.get("name")), None)
@@ -566,6 +605,7 @@ class SitesPage(Gtk.Box):
             "redirect_https": bool(site.get("redirect_https")),
             "cert": site.get("cert") or "none",
             "enabled": enabled,
+            "proxies": list(site.get("proxies") or []),
         }
 
     def _on_toggle(self, site: dict) -> None:
@@ -724,6 +764,21 @@ class SitesPage(Gtk.Box):
     def _on_link_database(self, site: dict, databases: list[dict]) -> None:
         self.db_link = DbLinkWindow(self, site=site, databases=databases)
         self.db_link.present()
+
+    def _on_edit_proxies(self, site: dict) -> None:
+        self.proxy_editor = ProxyEditor(self, site=site)
+        self.proxy_editor.present()
+
+    def _apply_proxies(self, site_name: str, proxies: list[dict]) -> None:
+        def work():
+            result = self._window.runner.call(
+                "proxy.save", {"name": site_name, "proxies": proxies}, timeout=180
+            )
+            if not result.ok:
+                return result, None
+            return result, _("Emplacements proxy du site « {name} » appliqués.").format(name=site_name)
+
+        self._run_action(_("Application des emplacements proxy…"), work)
 
     def _apply_db_link(self, site_name: str, database: str) -> None:
         def work():
@@ -933,17 +988,19 @@ class SiteEditor(Adw.Window):
         https = Adw.PreferencesGroup(
             title=_("HTTPS"),
             description=_(
-                "Le certificat auto-signé convient aux tests locaux. La redirection HTTP vers HTTPS "
-                "demande un certificat."
+                "Le certificat auto-signé convient aux tests locaux. Let's Encrypt s'obtient depuis la page "
+                "Accès et domaines (certbot --webroot). La redirection HTTP vers HTTPS demande un certificat."
             ),
         )
         cert_row = Adw.ActionRow(title=_("Certificat"))
         self._cert = Gtk.DropDown.new_from_strings(
-            [_("Aucun"), _("Auto-signé (tests locaux)")]
+            [_("Aucun"), _("Auto-signé (tests locaux)"), _("Let's Encrypt (certbot)")]
         )
         self._cert.set_valign(Gtk.Align.CENTER)
         if site and site.get("cert") == "selfsigned":
             self._cert.set_selected(1)
+        elif site and site.get("cert") == "letsencrypt":
+            self._cert.set_selected(2)
         self._cert.connect("notify::selected", lambda *_: self._on_cert_changed())
         cert_row.add_suffix(self._cert)
         cert_row.set_activatable(False)
@@ -1007,7 +1064,7 @@ class SiteEditor(Adw.Window):
             "php": self._php_choices[php_index] if 0 <= php_index < len(self._php_choices) else "none",
             "php_pool": "site" if pool_index <= 0 else "shared",
             "redirect_https": bool(self._redirect.get_active()),
-            "cert": "none" if cert_index <= 0 else "selfsigned",
+            "cert": "none" if cert_index <= 0 else ("letsencrypt" if cert_index == 2 else "selfsigned"),
             "enabled": self._enabled,
         }
 
@@ -1096,6 +1153,7 @@ class SiteEditor(Adw.Window):
         else:
             heading = _("Créer le site « {name} » ?").format(name=site["name"])
             confirm_label = _("Créer le site")
+        conf_rel = vhost_paths(site["name"])["apache"]["enabled"]
         conf_rel = vhost_paths(site["name"])[site["server"]]["enabled" if site["enabled"] else "disabled"]
         server_short = WEB_SERVERS[site["server"]]["short"]
         body = _(
@@ -1214,3 +1272,212 @@ class DbLinkWindow(Adw.Window):
         database = str(record.get("database") or "")
         self.close()
         self._page._apply_db_link(name, database)
+
+
+class ProxyEditor(Adw.Window):
+    """Emplacements proxy d'un site : liste, ajout validé, aperçu du vhost avant validation."""
+
+    def __init__(self, page: SitesPage, *, site: dict) -> None:
+        super().__init__()
+        self._page = page
+        self._window = page._window
+        self._site = dict(site)
+        name = str(site.get("name") or "")
+        try:
+            self._proxies = normalize_proxies(site.get("proxies") if isinstance(site.get("proxies"), list) else [])
+        except SiteValidationError:
+            self._proxies = []
+        self.set_title(_("Emplacements proxy — {name}").format(name=name))
+        self.set_transient_for(self._window)
+        self.set_modal(True)
+        self.set_default_size(780, 680)
+
+        toolbar = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        header.set_show_start_title_buttons(False)
+        header.set_show_end_title_buttons(False)
+        cancel_button = Gtk.Button(label=_("Annuler"))
+        cancel_button.connect("clicked", lambda *_: self.close())
+        header.pack_start(cancel_button)
+        self._apply_button = Gtk.Button(label=_("Appliquer"))
+        self._apply_button.add_css_class("suggested-action")
+        self._apply_button.connect("clicked", lambda *_: self._on_apply())
+        header.pack_end(self._apply_button)
+        toolbar.add_top_bar(header)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        content.set_margin_top(12)
+        content.set_margin_bottom(12)
+        content.set_margin_start(12)
+        content.set_margin_end(12)
+        intro = Gtk.Label(
+            label=_(
+                "Un emplacement proxy envoie un préfixe du site (exemple /api) vers une cible locale "
+                "(exemple http://127.0.0.1:8080). Les en-têtes Host, X-Forwarded-For, X-Forwarded-Proto "
+                "et Upgrade/Connection (WebSocket) sont ajoutés."
+            )
+        )
+        intro.set_xalign(0)
+        intro.set_wrap(True)
+        content.append(intro)
+
+        self._list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        list_scroll = Gtk.ScrolledWindow()
+        list_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        list_scroll.set_min_content_height(90)
+        list_scroll.set_max_content_height(150)
+        list_scroll.set_child(self._list_box)
+        content.append(list_scroll)
+
+        form = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self._path_entry = Gtk.Entry()
+        self._path_entry.set_placeholder_text(_("Chemin (exemple /api)"))
+        self._path_entry.set_hexpand(True)
+        form.append(self._path_entry)
+        self._target_entry = Gtk.Entry()
+        self._target_entry.set_placeholder_text(_("Cible (exemple http://127.0.0.1:8080)"))
+        self._target_entry.set_hexpand(True)
+        form.append(self._target_entry)
+        ws_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        ws_box.append(Gtk.Label(label=_("WebSocket")))
+        self._ws_switch = Gtk.Switch()
+        self._ws_switch.set_active(True)
+        self._ws_switch.set_valign(Gtk.Align.CENTER)
+        ws_box.append(self._ws_switch)
+        form.append(ws_box)
+        add_button = Gtk.Button(label=_("Ajouter"))
+        add_button.connect("clicked", lambda *_: self._on_add())
+        form.append(add_button)
+        content.append(form)
+
+        self._error_label = Gtk.Label(label="")
+        self._error_label.set_xalign(0)
+        self._error_label.set_wrap(True)
+        self._error_label.add_css_class("error")
+        self._error_label.set_visible(False)
+        content.append(self._error_label)
+
+        preview_title = Gtk.Label()
+        preview_title.set_markup(f"<b>{esc(_('Aperçu du fichier de configuration'))}</b>")
+        preview_title.set_xalign(0)
+        content.append(preview_title)
+        preview_note = Gtk.Label(
+            label=_(
+                "Vérifie l'aperçu avant de valider : HostDeck sauvegarde la configuration, écrit le fichier, "
+                "teste la configuration, recharge le serveur et annule si le test échoue."
+            )
+        )
+        preview_note.set_xalign(0)
+        preview_note.set_wrap(True)
+        preview_note.add_css_class("dim-label")
+        content.append(preview_note)
+        self._preview = Gtk.TextView()
+        self._preview.set_editable(False)
+        self._preview.set_cursor_visible(False)
+        self._preview.set_monospace(True)
+        self._preview.set_wrap_mode(Gtk.WrapMode.NONE)
+        self._preview.set_left_margin(10)
+        self._preview.set_right_margin(10)
+        self._preview.set_top_margin(8)
+        self._preview.set_bottom_margin(8)
+        self._preview.add_css_class("hd-preview")
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_vexpand(True)
+        scroll.set_child(self._preview)
+        content.append(scroll)
+        toolbar.set_content(content)
+        self.set_content(toolbar)
+        self._refresh_list()
+
+    def _clear_children(self, container) -> None:
+        child = container.get_first_child()
+        while child is not None:
+            next_child = child.get_next_sibling()
+            container.remove(child)
+            child = next_child
+
+    def _refresh_list(self) -> None:
+        self._clear_children(self._list_box)
+        if not self._proxies:
+            empty = Gtk.Label(label=_("Aucun emplacement proxy."))
+            empty.set_xalign(0)
+            empty.add_css_class("dim-label")
+            self._list_box.append(empty)
+        for index, loc in enumerate(self._proxies):
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            suffix = _(" · WebSocket") if loc.get("websocket", True) else ""
+            label = Gtk.Label(label=f"{loc.get('path', '')} → {loc.get('target', '')}{suffix}")
+            label.set_xalign(0)
+            label.set_hexpand(True)
+            row.append(label)
+            remove_button = Gtk.Button(label=_("Retirer"))
+            remove_button.add_css_class("destructive-action")
+            remove_button.connect("clicked", lambda _b, i=index: self._on_remove(i))
+            row.append(remove_button)
+            self._list_box.append(row)
+        self._update_preview()
+
+    def _show_error(self, text: str) -> None:
+        self._error_label.set_label(text)
+        self._error_label.set_visible(bool(text))
+
+    def _on_add(self) -> None:
+        try:
+            loc = normalize_proxy_location(
+                {
+                    "path": self._path_entry.get_text(),
+                    "target": self._target_entry.get_text(),
+                    "websocket": bool(self._ws_switch.get_active()),
+                }
+            )
+        except SiteValidationError as exc:
+            self._show_error(str(exc))
+            return
+        if any(item["path"] == loc["path"] for item in self._proxies):
+            self._show_error(_("Un emplacement proxy utilise déjà le chemin {path}.").format(path=loc["path"]))
+            return
+        self._show_error("")
+        self._proxies.append(loc)
+        self._path_entry.set_text("")
+        self._target_entry.set_text("")
+        self._ws_switch.set_active(True)
+        self._refresh_list()
+
+    def _on_remove(self, index: int) -> None:
+        if 0 <= index < len(self._proxies):
+            del self._proxies[index]
+            self._show_error("")
+            self._refresh_list()
+
+    def _preview_site(self) -> dict:
+        site = dict(self._site)
+        site["proxies"] = list(self._proxies)
+        site.setdefault("name", "")
+        site.setdefault("domains", [])
+        site.setdefault("docroot", "")
+        site.setdefault("server", "apache")
+        site.setdefault("php", "none")
+        site.setdefault("php_pool", "site")
+        site.setdefault("redirect_https", False)
+        site.setdefault("cert", "none")
+        site.setdefault("enabled", True)
+        return site
+
+    def _update_preview(self) -> None:
+        site = self._preview_site()
+        server = site["server"] if site["server"] in WEB_SERVER_IDS else "apache"
+        state = "enabled" if site.get("enabled", True) else "disabled"
+        conf_rel = vhost_paths(str(site["name"]))[server][state]
+        try:
+            text = render_vhost(site)
+        except Exception as exc:  # défensif
+            text = _("Aperçu indisponible : {error}").format(error=exc)
+        self._preview.get_buffer().set_text(f"# Fichier : {conf_rel}\n\n{text}")
+        self._apply_button.set_sensitive(True)
+
+    def _on_apply(self) -> None:
+        name = str(self._site.get("name") or "")
+        proxies = [dict(item) for item in self._proxies]
+        self.close()
+        self._page._apply_proxies(name, proxies)
