@@ -606,3 +606,267 @@ msgstr "{server} passed the configuration test."
 
 msgid "{server} n'a pas passé le test de configuration."
 msgstr "{server} did not pass the configuration test."
+
+msgid "Activer le site « {name} » ?"
+msgstr "Activate site “{name}”?"
+
+msgid "Apache (httpd)"
+msgstr "Apache (httpd)"
+
+msgid "Apache (httpd) ou nginx"
+msgstr "Apache (httpd) or nginx"
+
+msgid "Aperçu du fichier de configuration"
+msgstr "Configuration file preview"
+
+msgid "Aperçu indisponible : {error}"
+msgstr "Preview unavailable: {error}"
+
+msgid "Application d'un site"
+msgstr "Apply a site"
+
+msgid "Aucun"
+msgstr "None"
+
+msgid "Aucun certificat"
+msgstr "No certificate"
+
+msgid "Aucun serveur web actif"
+msgstr "No active web server"
+
+msgid "Aucun serveur web actif : ouvrez la page Serveur web pour en démarrer un."
+msgstr "No active web server: open the Web server page to start one."
+
+msgid "Aucun site"
+msgstr "No site"
+
+msgid "Aucun, ou PHP 8.5 avec PHP-FPM"
+msgstr "None, or PHP 8.5 with PHP-FPM"
+
+msgid "Auto-signé (tests locaux)"
+msgstr "Self-signed (local tests)"
+
+msgid "Certificat"
+msgstr "Certificate"
+
+msgid "Certificat auto-signé · redirection HTTP → HTTPS activée"
+msgstr "Self-signed certificate · HTTP → HTTPS redirect enabled"
+
+msgid "Certificat auto-signé · redirection HTTP → HTTPS désactivée"
+msgstr "Self-signed certificate · HTTP → HTTPS redirect disabled"
+
+msgid "Certificat impossible à créer"
+msgstr "Cannot create certificate"
+
+msgid "Choisir le dossier racine"
+msgstr "Choose the document root"
+
+msgid "Copie impossible : {error}"
+msgstr "Copy failed: {error}"
+
+msgid "Copier l'URL"
+msgstr "Copy URL"
+
+msgid "Crée un premier site avec le bouton « Nouveau site »."
+msgstr "Create a first site with the “New site” button."
+
+msgid "Créer le site"
+msgstr "Create site"
+
+msgid "Créer le site « {name} » ?"
+msgstr "Create site “{name}”?"
+
+msgid "Domaines et alias"
+msgstr "Domains and aliases"
+
+msgid "Dossier racine"
+msgstr "Document root"
+
+msgid "Désactiver"
+msgstr "Disable"
+
+msgid "Désactiver le site « {name} » ?"
+msgstr "Disable site “{name}”?"
+
+msgid "Enregistrement du site {name}…"
+msgstr "Saving site {name}…"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Enregistrer les modifications de « {name} » ?"
+msgstr "Save changes to “{name}”?"
+
+msgid "Fichier non géré par HostDeck"
+msgstr "File not managed by HostDeck"
+
+msgid "HTTP"
+msgstr "HTTP"
+
+msgid "HTTPS"
+msgstr "HTTPS"
+
+msgid "Identité du site"
+msgstr "Site identity"
+
+msgid "Impossible d'ouvrir le navigateur : {error}"
+msgstr "Cannot open the browser: {error}"
+
+msgid "Impossible de lire la liste des sites."
+msgstr "Cannot read the site list."
+
+msgid "Impossible de lire les sites : {error}"
+msgstr "Cannot read sites: {error}"
+
+msgid "Inactif"
+msgstr "Inactive"
+
+msgid "Installation de PHP 8.5"
+msgstr "Install PHP 8.5"
+
+msgid "Installation de PHP 8.5…"
+msgstr "Installing PHP 8.5…"
+
+msgid "Installer PHP 8.5"
+msgstr "Install PHP 8.5"
+
+msgid "Installer PHP 8.5 ?"
+msgstr "Install PHP 8.5?"
+
+msgid "Installé, arrêté"
+msgstr "Installed, stopped"
+
+msgid "L'écriture a échoué"
+msgstr "Write failed"
+
+msgid "Le dossier des sites n'est pas lisible."
+msgstr "The sites folder is not readable."
+
+msgid "Le pool PHP-FPM est créé par site (socket dédié) ou partagé. Les paquets sont : {packages}."
+msgstr "The PHP-FPM pool is created per site (dedicated socket) or shared. Packages: {packages}."
+
+msgid "Le rechargement a échoué"
+msgstr "Reload failed"
+
+msgid "Le serveur cible suit le serveur actif. PHP 8.5 utilise php-cli, php-fpm et les extensions utiles."
+msgstr "The target server follows the active server. PHP 8.5 uses php-cli, php-fpm and useful extensions."
+
+msgid "Mise à jour du site {name}…"
+msgstr "Updating site {name}…"
+
+msgid "Mode démo : URL du site : {url}"
+msgstr "Demo mode: site URL: {url}"
+
+msgid "Mode démo : aperçu seulement, aucun fichier n'est écrit."
+msgstr "Demo mode: preview only, no file is written."
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Modifier le site"
+msgstr "Edit site"
+
+msgid "Nom du site"
+msgstr "Site name"
+
+msgid "Nouveau site"
+msgstr "New site"
+
+msgid "Ouvrir dans le navigateur"
+msgstr "Open in browser"
+
+msgid "PHP {version} — pool du site"
+msgstr "PHP {version} — site pool"
+
+msgid "PHP {version} — pool partagé"
+msgstr "PHP {version} — shared pool"
+
+msgid "PHP-FPM 8.5"
+msgstr "PHP-FPM 8.5"
+
+msgid "PHP-FPM 8.5 est installé et déjà actif."
+msgstr "PHP-FPM 8.5 is installed and already active."
+
+msgid "PHP-FPM 8.5 est installé et démarré."
+msgstr "PHP-FPM 8.5 is installed and started."
+
+msgid "Parcourir…"
+msgstr "Browse…"
+
+msgid "Pool PHP-FPM"
+msgstr "PHP-FPM pool"
+
+msgid "Pool du site (socket dédié)"
+msgstr "Site pool (dedicated socket)"
+
+msgid "Pool du site : socket dédié. Pool partagé : socket commun /run/php-fpm/hostdeck-shared.sock."
+msgstr "Site pool: dedicated socket. Shared pool: common socket /run/php-fpm/hostdeck-shared.sock."
+
+msgid "Pool partagé"
+msgstr "Shared pool"
+
+msgid "Redirection HTTP → HTTPS"
+msgstr "HTTP → HTTPS redirect"
+
+msgid "Rediriger tout le trafic HTTP (port 80) vers HTTPS (port 443)."
+msgstr "Redirect all HTTP traffic (port 80) to HTTPS (port 443)."
+
+msgid "Serveur actif : {servers}"
+msgstr "Active server: {servers}"
+
+msgid "Serveur cible"
+msgstr "Target server"
+
+msgid "Serveur et PHP"
+msgstr "Server and PHP"
+
+msgid "Site inconnu"
+msgstr "Unknown site"
+
+msgid "Site « {name} » activé."
+msgstr "Site “{name}” enabled."
+
+msgid "Site « {name} » désactivé."
+msgstr "Site “{name}” disabled."
+
+msgid "Site « {name} » enregistré et {server} rechargé."
+msgstr "Site “{name}” saved and {server} reloaded."
+
+msgid "Site « {name} » enregistré. {server} n'était pas actif : le rechargement est ignoré."
+msgstr "Site “{name}” saved. {server} was not active: reload skipped."
+
+msgid "Site « {name} » supprimé. Ses fichiers restent dans {docroot}."
+msgstr "Site “{name}” deleted. Its files remain in {docroot}."
+
+msgid "Socket : {socket}"
+msgstr "Socket: {socket}"
+
+msgid "Suppression d'un site"
+msgstr "Delete a site"
+
+msgid "Suppression du site {name}…"
+msgstr "Deleting site {name}…"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Supprimer le site « {name} » ?"
+msgstr "Delete site “{name}”?"
+
+msgid "Sélection impossible"
+msgstr "Selection failed"
+
+msgid "URL copiée : {url}"
+msgstr "URL copied: {url}"
+
+msgid "Unités : php-fpm.service · socket /run/php-fpm/"
+msgstr "Units: php-fpm.service · socket /run/php-fpm/"
+
+msgid "Version de PHP"
+msgstr "PHP version"
+
+msgid "systemd est indisponible : les actions sur les sites sont désactivées."
+msgstr "systemd is unavailable: site actions are disabled."
+
+msgid "Étiquetage SELinux"
+msgstr "SELinux labeling"
