@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+"""Assistant privilégié de HostDeck, appelé par pkexec (root uniquement)."""
+
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.dirname(_HERE)
+if os.path.isdir(os.path.join(_REPO, "hostdeck")) and _REPO not in sys.path:
+    sys.path.insert(0, _REPO)
+
+from hostdeck.helper.__main__ import main
+
+if __name__ == "__main__":
+    sys.exit(main())

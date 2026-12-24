@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>HostDeck</vendor>
+  <vendor_url>https://github.com/nexgen999/PS5-Fedora_Web-Server-Manager</vendor_url>
+
+  <action id="org.nexgen999.HostDeck.helper">
+    <description>Exécuter une action d'administration de HostDeck</description>
+    <description xml:lang="en">Run a HostDeck administration action</description>
+    <message>HostDeck a besoin des droits administrateur pour gérer les services</message>
+    <message xml:lang="en">HostDeck needs administrator rights to manage services</message>
+    <icon_name>org.nexgen999.HostDeck</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/hostdeck/hostdeck-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+</policyconfig>

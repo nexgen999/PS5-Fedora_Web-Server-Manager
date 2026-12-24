@@ -1,0 +1,66 @@
+"""Liste fermée des actions que l'assistant accepte.
+
+Tout ce qui n'est pas déclaré ici est refusé. Les unités systemd, les verbes,
+les serveurs web et les types de sauvegarde sont limités par des listes blanches.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+HELPER_DEFAULT_PATH = "/usr/libexec/hostdeck/hostdeck-helper"
+POLKIT_ACTION_ID = "org.nexgen999.HostDeck.helper"
+
+
+@dataclass(frozen=True)
+class ActionSpec:
+    name: str
+    needs_root: bool
+    privileged: bool  # écrit dans le journal système
+
+
+# unité systemd -> binaire principal (pour détecter une installation sans systemd)
+UNIT_WHITELIST: dict[str, str] = {
+    "httpd": "httpd",
+    "nginx": "nginx",
+    "php-fpm": "php-fpm",
+    "php83-php-fpm": "php83",
+    "php84-php-fpm": "php84",
+    "php86-php-fpm": "php86",
+    "mariadb": "mariadbd",
+    "postfix": "postfix",
+    "dovecot": "dovecot",
+    "vsftpd": "vsftpd",
+    "firewalld": "firewall-cmd",
+}
+
+SERVICE_VERBS = ("start", "stop", "restart", "reload")
+MAX_UNITS_PER_CALL = 20
+
+# services firewalld que HostDeck sait ouvrir
+FIREWALL_SERVICES = ("http", "https")
+
+# sauvegardes de configuration : type -> chemins relatifs à la racine
+BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
+    "webserver": (
+        "etc/httpd/conf/httpd.conf",
+        "etc/httpd/conf.d",
+        "etc/nginx/nginx.conf",
+        "etc/nginx/conf.d",
+        "etc/hostdeck/settings.json",
+    ),
+}
+MAX_BACKUPS_PER_SCOPE = 10
+
+ACTIONS: dict[str, ActionSpec] = {
+    "system.info": ActionSpec("system.info", needs_root=False, privileged=False),
+    "systemd.status": ActionSpec("systemd.status", needs_root=False, privileged=False),
+    "systemd.control": ActionSpec("systemd.control", needs_root=True, privileged=True),
+    "webserver.test": ActionSpec("webserver.test", needs_root=True, privileged=True),
+    "webserver.install": ActionSpec("webserver.install", needs_root=True, privileged=True),
+    "webserver.switch": ActionSpec("webserver.switch", needs_root=True, privileged=True),
+    "firewall.web_status": ActionSpec("firewall.web_status", needs_root=False, privileged=False),
+    "firewall.open_web": ActionSpec("firewall.open_web", needs_root=True, privileged=True),
+    "backup.list": ActionSpec("backup.list", needs_root=False, privileged=False),
+    "backup.create": ActionSpec("backup.create", needs_root=True, privileged=True),
+}

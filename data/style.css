@@ -1,0 +1,13 @@
+/* Styles propres à HostDeck (le reste vient d'Adwaita). */
+
+.hd-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85em;
+  background-color: alpha(currentColor, 0.09);
+}
+
+.hd-sidebar-subtitle {
+  font-size: 0.85em;
+}

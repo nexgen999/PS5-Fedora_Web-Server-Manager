@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.nexgen999.HostDeck</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>HostDeck</name>
+  <summary>Installe et gère un serveur web Fedora sans taper de commande</summary>
+  <summary xml:lang="en">Install and manage a Fedora web server without the command line</summary>
+  <description>
+    <p>HostDeck installe et configure Apache ou nginx, PHP, MariaDB, les sites, les certificats, le reverse proxy, WordPress, les conteneurs Podman ou Docker, le FTP et le mail.</p>
+    <p xml:lang="en">HostDeck installs and configures Apache or nginx, PHP, MariaDB, sites, certificates, reverse proxy, WordPress, Podman or Docker containers, FTP and mail.</p>
+  </description>
+  <launchable type="desktop-id">org.nexgen999.HostDeck.desktop</launchable>
+  <url type="homepage">https://github.com/nexgen999/PS5-Fedora_Web-Server-Manager</url>
+  <url type="bugtracker">https://github.com/nexgen999/PS5-Fedora_Web-Server-Manager/issues</url>
+  <developer id="org.nexgen999">
+    <name>nexgen999</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-24">
+      <description>
+        <p>Squelette de l'application, tableau de bord en lecture seule, journal des commandes et assistant polkit.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=HostDeck
+Comment=Installe et gère ton serveur web Fedora sans taper de commande
+Comment[en]=Install and manage your Fedora web server without the command line
+Exec=hostdeck
+Icon=org.nexgen999.HostDeck
+Terminal=false
+Categories=System;Network;Settings;
+Keywords=serveur;web;apache;nginx;php;mariadb;wordpress;podman;ftp;mail;
+Keywords[en]=server;web;apache;nginx;php;mariadb;wordpress;podman;ftp;mail;
+StartupNotify=true
