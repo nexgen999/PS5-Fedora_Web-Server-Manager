@@ -990,3 +990,231 @@ msgstr "Unité : {unit} · binaire : {binary}"
 
 msgid "systemd est indisponible : les actions sur PHP sont désactivées."
 msgstr "systemd est indisponible : les actions sur PHP sont désactivées."
+
+msgid "Aucune"
+msgstr "Aucune"
+
+msgid "Base : {database} — Utilisateur : {user} — Hôte : localhost — Mot de passe : {password} — Ce mot de passe s'affiche une seule fois. Il est aussi enregistré dans {path} (root, 0600)."
+msgstr "Base : {database} — Utilisateur : {user} — Hôte : localhost — Mot de passe : {password} — Ce mot de passe s'affiche une seule fois. Il est aussi enregistré dans {path} (root, 0600)."
+
+msgid "Base de données"
+msgstr "Base de données"
+
+msgid "Base de données inconnue"
+msgstr "Base de données inconnue"
+
+msgid "Base de données liée"
+msgstr "Base de données liée"
+
+msgid "Base déliée du site « {name} »."
+msgstr "Base déliée du site « {name} »."
+
+msgid "Base « {database} » liée au site « {name} »."
+msgstr "Base « {database} » liée au site « {name} »."
+
+msgid "Base « {database} » sauvegardée : {file} ({size})."
+msgstr "Base « {database} » sauvegardée : {file} ({size})."
+
+msgid "Base « {database} » supprimée. Sauvegarde : {file} ({size})."
+msgstr "Base « {database} » supprimée. Sauvegarde : {file} ({size})."
+
+msgid "Base « {database} » · utilisateur {user} · hôte localhost"
+msgstr "Base « {database} » · utilisateur {user} · hôte localhost"
+
+msgid "Bloc de configuration copié dans le presse-papiers."
+msgstr "Bloc de configuration copié dans le presse-papiers."
+
+msgid "Charset {charset} · créée le {date}"
+msgstr "Charset {charset} · créée le {date}"
+
+msgid "Choisis la base à lier au site « {name} »."
+msgstr "Choisis la base à lier au site « {name} »."
+
+msgid "Copier le bloc de configuration"
+msgstr "Copier le bloc de configuration"
+
+msgid "Copier le mot de passe"
+msgstr "Copier le mot de passe"
+
+msgid "Création d'une base de données"
+msgstr "Création d'une base de données"
+
+msgid "Création de la base {database}…"
+msgstr "Création de la base {database}…"
+
+msgid "Créer la base"
+msgstr "Créer la base"
+
+msgid "Créer la base « {database} » ?"
+msgstr "Créer la base « {database} » ?"
+
+msgid "Créer une base de données"
+msgstr "Créer une base de données"
+
+msgid "Durcir"
+msgstr "Durcir"
+
+msgid "Durcissement de MariaDB"
+msgstr "Durcissement de MariaDB"
+
+msgid "Durcissement de MariaDB…"
+msgstr "Durcissement de MariaDB…"
+
+msgid "Délier la base"
+msgstr "Délier la base"
+
+msgid "Démarrage de MariaDB"
+msgstr "Démarrage de MariaDB"
+
+msgid "Démarrage de MariaDB…"
+msgstr "Démarrage de MariaDB…"
+
+msgid "Démarrer MariaDB"
+msgstr "Démarrer MariaDB"
+
+msgid "Démarrer MariaDB ?"
+msgstr "Démarrer MariaDB ?"
+
+msgid "HostDeck va d'abord exécuter mariadb-dump vers /var/backups/hostdeck/ (sauvegarde obligatoire), puis supprimer la base « {database} » et son utilisateur « {user} »@localhost. Si la sauvegarde échoue, la base n'est pas supprimée. Le fichier de secret est retiré."
+msgstr "HostDeck va d'abord exécuter mariadb-dump vers /var/backups/hostdeck/ (sauvegarde obligatoire), puis supprimer la base « {database} » et son utilisateur « {user} »@localhost. Si la sauvegarde échoue, la base n'est pas supprimée. Le fichier de secret est retiré."
+
+msgid "HostDeck va exécuter : systemctl enable --now mariadb."
+msgstr "HostDeck va exécuter : systemctl enable --now mariadb."
+
+msgid "HostDeck va exécuter mariadb-dump pour la base « {database} » vers /var/backups/hostdeck/ (fichier horodaté en 0600). La taille du fichier sera affichée."
+msgstr "HostDeck va exécuter mariadb-dump pour la base « {database} » vers /var/backups/hostdeck/ (fichier horodaté en 0600). La taille du fichier sera affichée."
+
+msgid "HostDeck va sauvegarder la configuration puis exécuter des requêtes SQL fixes : CREATE DATABASE {database} CHARACTER SET utf8mb4, CREATE USER ''{user}''@''localhost'' avec un mot de passe généré, GRANT ALL PRIVILEGES ON {database}.*. Le mot de passe sera affiché une seule fois et enregistré dans /etc/hostdeck/secrets/{database}.txt (0600, root)."
+msgstr "HostDeck va sauvegarder la configuration puis exécuter des requêtes SQL fixes : CREATE DATABASE {database} CHARACTER SET utf8mb4, CREATE USER ''{user}''@''localhost'' avec un mot de passe généré, GRANT ALL PRIVILEGES ON {database}.*. Le mot de passe sera affiché une seule fois et enregistré dans /etc/hostdeck/secrets/{database}.txt (0600, root)."
+
+msgid "HostDeck va sauvegarder la configuration puis exécuter une série de requêtes SQL fixes : suppression des comptes anonymes, suppression de la base test, suppression des accès root depuis un autre hôte que localhost et accès root par socket Unix uniquement. Aucun mot de passe root n'est demandé ni enregistré."
+msgstr "HostDeck va sauvegarder la configuration puis exécuter une série de requêtes SQL fixes : suppression des comptes anonymes, suppression de la base test, suppression des accès root depuis un autre hôte que localhost et accès root par socket Unix uniquement. Aucun mot de passe root n'est demandé ni enregistré."
+
+msgid "HostDeck va sauvegarder la configuration, exécuter dnf install -y {packages}, vérifier le client MariaDB puis activer et démarrer le service mariadb (systemctl enable --now mariadb)."
+msgstr "HostDeck va sauvegarder la configuration, exécuter dnf install -y {packages}, vérifier le client MariaDB puis activer et démarrer le service mariadb (systemctl enable --now mariadb)."
+
+msgid "Hôte"
+msgstr "Hôte"
+
+msgid "Impossible de lire les bases de données : {error}"
+msgstr "Impossible de lire les bases de données : {error}"
+
+msgid "Impossible de lire les bases de données."
+msgstr "Impossible de lire les bases de données."
+
+msgid "Installation de MariaDB"
+msgstr "Installation de MariaDB"
+
+msgid "Installation de MariaDB…"
+msgstr "Installation de MariaDB…"
+
+msgid "Installer MariaDB"
+msgstr "Installer MariaDB"
+
+msgid "Installer MariaDB ?"
+msgstr "Installer MariaDB ?"
+
+msgid "L'accès root passe uniquement par le socket Unix, sans mot de passe root enregistré. Les mots de passe des bases sont générés par HostDeck et stockés en 0600 dans /etc/hostdeck/secrets/."
+msgstr "L'accès root passe uniquement par le socket Unix, sans mot de passe root enregistré. Les mots de passe des bases sont générés par HostDeck et stockés en 0600 dans /etc/hostdeck/secrets/."
+
+msgid "L'utilisateur de base existe déjà"
+msgstr "L'utilisateur de base existe déjà"
+
+msgid "La base de données existe déjà"
+msgstr "La base de données existe déjà"
+
+msgid "La sauvegarde de la base a échoué"
+msgstr "La sauvegarde de la base a échoué"
+
+msgid "La vérification a échoué"
+msgstr "La vérification a échoué"
+
+msgid "Le fichier des bases gérées n'est pas lisible."
+msgstr "Le fichier des bases gérées n'est pas lisible."
+
+msgid "Lecture des bases de données"
+msgstr "Lecture des bases de données"
+
+msgid "Liaison d'une base à un site"
+msgstr "Liaison d'une base à un site"
+
+msgid "Lier"
+msgstr "Lier"
+
+msgid "Lier une base de données"
+msgstr "Lier une base de données"
+
+msgid "MariaDB"
+msgstr "MariaDB"
+
+msgid "MariaDB durci : comptes anonymes et base test supprimés, root limité à localhost."
+msgstr "MariaDB durci : comptes anonymes et base test supprimés, root limité à localhost."
+
+msgid "MariaDB est déjà actif."
+msgstr "MariaDB est déjà actif."
+
+msgid "MariaDB est démarré."
+msgstr "MariaDB est démarré."
+
+msgid "MariaDB est installé et déjà actif."
+msgstr "MariaDB est installé et déjà actif."
+
+msgid "MariaDB est installé et démarré."
+msgstr "MariaDB est installé et démarré."
+
+msgid "MariaDB n'est pas installé"
+msgstr "MariaDB n'est pas installé"
+
+msgid "Mise à jour du lien base-site…"
+msgstr "Mise à jour du lien base-site…"
+
+msgid "Mot de passe copié dans le presse-papiers."
+msgstr "Mot de passe copié dans le presse-papiers."
+
+msgid "Mot de passe de la base « {database} »"
+msgstr "Mot de passe de la base « {database} »"
+
+msgid "Nom de la base"
+msgstr "Nom de la base"
+
+msgid "Premier durcissement"
+msgstr "Premier durcissement"
+
+msgid "Premier durcissement de MariaDB ?"
+msgstr "Premier durcissement de MariaDB ?"
+
+msgid "Sauvegarde d'une base de données"
+msgstr "Sauvegarde d'une base de données"
+
+msgid "Sauvegarde de la base {database}…"
+msgstr "Sauvegarde de la base {database}…"
+
+msgid "Sauvegarder"
+msgstr "Sauvegarder"
+
+msgid "Sauvegarder la base « {database} » ?"
+msgstr "Sauvegarder la base « {database} » ?"
+
+msgid "Site lié"
+msgstr "Site lié"
+
+msgid "Suppression d'une base de données"
+msgstr "Suppression d'une base de données"
+
+msgid "Suppression de la base {database}…"
+msgstr "Suppression de la base {database}…"
+
+msgid "Supprimer la base « {database} » ?"
+msgstr "Supprimer la base « {database} » ?"
+
+msgid "Une base avec un utilisateur dédié et un mot de passe généré (charset utf8mb4). Le mot de passe s'affiche une seule fois et est enregistré dans un fichier root en 0600 sous /etc/hostdeck/secrets/."
+msgstr "Une base avec un utilisateur dédié et un mot de passe généré (charset utf8mb4). Le mot de passe s'affiche une seule fois et est enregistré dans un fichier root en 0600 sous /etc/hostdeck/secrets/."
+
+msgid "Unité : mariadb.service · paquets : {packages}"
+msgstr "Unité : mariadb.service · paquets : {packages}"
+
+msgid "Utilisateur dédié"
+msgstr "Utilisateur dédié"
+
+msgid "systemd est indisponible : les actions sur MariaDB sont désactivées."
+msgstr "systemd est indisponible : les actions sur MariaDB sont désactivées."
