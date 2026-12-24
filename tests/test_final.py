@@ -255,7 +255,7 @@ class RpmSpecTest(unittest.TestCase):
             "polkit-1/actions/%{appid}.policy",
             "%{appid}.desktop",
             "%{appid}.appdata.xml",
-            "%{appid}.svg",
+            "%{appid}.png",
             "%{_datadir}/hostdeck/po/fr.po",
             "%{_datadir}/hostdeck/po/en.po",
             "%doc README.md",
@@ -288,15 +288,20 @@ class PackagingDocsTest(unittest.TestCase):
 
     def test_readme_final(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("Étape 11 — finitions et paquet RPM", text)
-        self.assertIn("## Dépannage", text)
-        self.assertIn("rpmbuild -ba rpm/hostdeck.spec", text)
-        self.assertIn("tools/install.sh", text)
+        self.assertIn("bash tools/install.sh", text)
+        self.assertIn("doc/installation.md", text)
+        self.assertIn("doc/fonctionnement.md", text)
+        self.assertIn("doc/depannage.md", text)
+        self.assertIn("étape 12", text)
+        self.assertIn("data/org.nexgen999.HostDeck.png", text)
+        self.assertIn("dashboardicons.com", text)
+        self.assertIn("CHANGELOG.md", text)
         self.assertIn("tools/uninstall.sh", text)
-        for trouble in ("port 80", "SELinux", "IP résidentielle", "Remi"):
-            self.assertIn(trouble, text)
-        self.assertNotIn("étapes 0 à 10 livrées", text)
+        self.assertIn("rpm/hostdeck.spec", text)
+        self.assertIn("Désinstaller HostDeck", text)
         self.assertIn("étapes 0 à 11 livrées", text)
+        for trouble in ("port 80", "SELinux", "IP résidentielle", "Remi"):
+            self.assertIn(trouble, (ROOT / "doc" / "depannage.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
