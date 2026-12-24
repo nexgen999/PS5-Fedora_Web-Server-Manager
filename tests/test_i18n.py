@@ -71,9 +71,14 @@ class I18nTest(unittest.TestCase):
             for key, value in po.items():
                 self.assertTrue(value.strip(), f"msgstr vide pour {key!r} dans {lang}.po")
                 self.assertEqual(_placeholders(key), _placeholders(value), f"placeholders différents: {key!r}")
-            mo = ROOT / "hostdeck" / "locale" / lang / "LC_MESSAGES" / "hostdeck.mo"
-            self.assertTrue(mo.is_file(), f"{mo} manquant (lancer tools/compile_mo.py)")
-            self.assertEqual(mo.read_bytes()[:4], b"\xde\x12\x04\x95")
+            # Les traductions sont lues depuis po/<lang>.po (texte), sans .mo versionné.
+            i18n.install(lang)
+            self.assertEqual(i18n._("Tableau de bord"), "Dashboard" if lang == "en" else "Tableau de bord")
+            source = i18n.po_file(lang)
+            self.assertIsNotNone(source, f"po/{lang}.po introuvable")
+            from hostdeck.po import build_mo
+
+            self.assertEqual(build_mo(parse_po(source))[:4], b"\xde\x12\x04\x95")
 
 
 class PathsPreferencesTest(unittest.TestCase):
@@ -149,8 +154,8 @@ class JournalTest(unittest.TestCase):
             JournalEntry(action="systemd.control", ok=True, command="systemctl restart httpd", exit_code=0),
             privileged=True,
         )
-        self.assertTrue(self.paths.journal_user.is_file())
         self.assertTrue(self.paths.journal_system.is_file())
+        self.assertTrue(self.paths.journal_user.is_file())
         entries = self.journal.read()
         self.assertEqual(len(entries), 2)
         self.journal.read()
