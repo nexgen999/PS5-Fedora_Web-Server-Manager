@@ -112,6 +112,8 @@ L'interface est disponible en français et en anglais.
 %install
 install -Dpm 0755 bin/hostdeck %{buildroot}%{_bindir}/hostdeck
 install -Dpm 0755 bin/hostdeck-helper %{buildroot}%{_libexecdir}/hostdeck/hostdeck-helper
+install -Dpm 0755 bin/hostdeck-uninstall %{buildroot}%{_bindir}/hostdeck-uninstall
+install -Dpm 0755 tools/uninstall.sh %{buildroot}%{_datadir}/hostdeck/uninstall.sh
 install -d %{buildroot}%{python3_sitelib}
 cp -a hostdeck %{buildroot}%{python3_sitelib}/hostdeck
 find %{buildroot}%{python3_sitelib}/hostdeck -type d -name __pycache__ -prune -exec rm -rf {} +
@@ -131,7 +133,9 @@ python3 -m compileall -q %{buildroot}%{python3_sitelib}/hostdeck
 %license LICENSE
 %doc README.md
 %{_bindir}/hostdeck
+%{_bindir}/hostdeck-uninstall
 %{_libexecdir}/hostdeck/hostdeck-helper
+%{_datadir}/hostdeck/uninstall.sh
 %{python3_sitelib}/hostdeck
 %{_datadir}/hostdeck/style.css
 %{_datadir}/hostdeck/po/fr.po
@@ -166,3 +170,4 @@ find %{python3_sitelib}/hostdeck -type d -name __pycache__ -prune -exec rm -rf {
 - Première version : étapes 0 à 11 (interface, assistant polkit, serveur web,
   sites, PHP, MariaDB, domaines et certificats, applications web, conteneurs,
   FTP/SFTP, messagerie, paquet RPM).
+  - Étape 12 : icône de serveur web, menu Désinstaller, mise à jour automatique.

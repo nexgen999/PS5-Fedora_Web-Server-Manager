@@ -42,7 +42,7 @@ if command -v rpm >/dev/null 2>&1 && rpm -q hostdeck >/dev/null 2>&1; then
 fi
 
 # -- installation système meson (hors RPM) -----------------------------------
-systeme=(/usr/bin/hostdeck /usr/libexec/hostdeck/hostdeck-helper)
+systeme=(/usr/bin/hostdeck /usr/bin/hostdeck-uninstall /usr/libexec/hostdeck/hostdeck-helper)
 a_retirer=()
 for fichier in "${systeme[@]}"; do
   [ -e "$fichier" ] && a_retirer+=("$fichier")
@@ -60,6 +60,14 @@ if [ "${#a_retirer[@]}" -gt 0 ] && ! rpm -q hostdeck >/dev/null 2>&1; then
   done
   "${sudo_cmd[@]}" update-desktop-database -q /usr/share/applications 2>/dev/null || true
   "${sudo_cmd[@]}" gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+fi
+
+# -- icône de lancement et raccourci du bureau --------------------------------
+rm -f "${HOME:-/root}/.local/share/applications/org.nexgen999.HostDeck.desktop" \
+  "${HOME:-/root}/.local/share/icons/hicolor/scalable/apps/org.nexgen999.HostDeck.svg" \
+  "${XDG_DESKTOP_DIR:-${HOME:-/root}/Desktop}/org.nexgen999.HostDeck.desktop"
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database -q "${HOME:-/root}/.local/share/applications" 2>/dev/null || true
 fi
 
 # -- fichiers de développement du dépôt --------------------------------------

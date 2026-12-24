@@ -59,10 +59,34 @@ else
 fi
 
 # -- 3. Modes 755 des scripts ------------------------------------------------
-chmod 755 bin/hostdeck bin/hostdeck-helper \
+chmod 755 bin/hostdeck bin/hostdeck-helper bin/hostdeck-uninstall \
   tools/compile_mo.py tools/screenshots.sh tools/install.sh tools/uninstall.sh 2>/dev/null \
   || echo "avertissement : certains scripts n'ont pas pu être rendus exécutables." >&2
 echo "Modes des scripts vérifiés (0755)."
+
+# -- 3 bis. Icône de lancement et menu de désinstallation -------------------
+# Entrée de menu avec icône (menu Applications) + raccourci sur le bureau.
+# Le clic droit sur l'icône propose « Désinstaller HostDeck ».
+repo_dir="$(pwd)"
+applications_dir="${HOME:-/root}/.local/share/applications"
+icons_dir="${HOME:-/root}/.local/share/icons/hicolor/scalable/apps"
+mkdir -p "$applications_dir" "$icons_dir"
+cp -f data/org.nexgen999.HostDeck.svg "$icons_dir/org.nexgen999.HostDeck.svg"
+sed -e "s|^Exec=hostdeck$|Exec=$repo_dir/bin/hostdeck|" \
+    -e "s|^Exec=hostdeck-uninstall$|Exec=$repo_dir/bin/hostdeck-uninstall|" \
+    data/org.nexgen999.HostDeck.desktop > "$applications_dir/org.nexgen999.HostDeck.desktop"
+chmod 644 "$applications_dir/org.nexgen999.HostDeck.desktop" "$icons_dir/org.nexgen999.HostDeck.svg"
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database -q "$applications_dir" 2>/dev/null || true
+fi
+desktop_dir="${XDG_DESKTOP_DIR:-${HOME:-/root}/Desktop}"
+if [ -d "$desktop_dir" ]; then
+  cp -f "$applications_dir/org.nexgen999.HostDeck.desktop" "$desktop_dir/org.nexgen999.HostDeck.desktop"
+  chmod 755 "$desktop_dir/org.nexgen999.HostDeck.desktop"
+  command -v gio >/dev/null 2>&1 && gio set "$desktop_dir/org.nexgen999.HostDeck.desktop" metadata::trusted true 2>/dev/null || true
+  echo "Raccourci ajouté sur le bureau : $desktop_dir/org.nexgen999.HostDeck.desktop"
+fi
+echo "Entrée de menu installée : HostDeck (icône de serveur web, clic droit > Désinstaller HostDeck)."
 
 # -- 4. Traductions ----------------------------------------------------------
 if command -v msgfmt >/dev/null 2>&1; then
