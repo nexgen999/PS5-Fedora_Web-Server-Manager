@@ -12,7 +12,7 @@ datadir = get_option('datadir')
 bindir = get_option('bindir')
 libexecdir = get_option('libexecdir')
 
-# Code Python (les traductions compilées .mo sont incluses dans hostdeck/locale).
+# Code Python (les traductions .po sont installées séparément ci-dessous).
 install_subdir(
   'hostdeck',
   install_dir: pythondir,
@@ -37,3 +37,6 @@ install_data('data/org.nexgen999.HostDeck.desktop', install_dir: datadir / 'appl
 install_data('data/org.nexgen999.HostDeck.appdata.xml', install_dir: datadir / 'metainfo')
 install_data('data/org.nexgen999.HostDeck.policy', install_dir: datadir / 'polkit-1/actions')
 install_data('data/style.css', install_dir: datadir / 'hostdeck')
+
+# Traductions (texte .po lu directement par l'application).
+install_data('po/fr.po', 'po/en.po', install_dir: datadir / 'hostdeck' / 'po')

@@ -16,4 +16,7 @@ run --demo --lang en --page dashboard --screenshot captures/06-dashboard-en.png
 run --demo --page server --width 1160 --height 980 --screenshot captures/07-serveur-web-demo.png
 run --page server --width 1160 --height 900 --screenshot captures/08-serveur-web-reel.png
 run --demo --lang en --page server --width 1160 --height 980 --screenshot captures/09-serveur-web-demo-en.png
+run --demo --page sites --width 1160 --height 980 --screenshot captures/10-sites-demo.png
+run --demo --lang en --page sites --width 1160 --height 980 --screenshot captures/11-sites-demo-en.png
+run --demo --page sites --dialog new-site --width 1160 --height 980 --screenshot captures/12-site-formulaire.png
 ls -la captures/
