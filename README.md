@@ -8,7 +8,7 @@ L'interface est disponible en français et en anglais.
 
 Le projet est autonome. Le dépôt GitHub est `nexgen999/PS5-Fedora_Web-Server-Manager`.
 
-## État actuel : étapes 0 à 4 livrées
+## État actuel : étapes 0 à 5 livrées
 
 - **Étape 0 — squelette** : fenêtre libadwaita avec barre latérale et 12 pages, traductions FR/EN, préférences utilisateur, page À propos, icône, fichier `.desktop`, build Meson, captures de test.
 - **Étape 1 — moteur** : couche moteur sans GTK, assistant privilégié lancé par polkit (`pkexec`), journal des commandes (JSONL), tableau de bord **en lecture seule**, page Journal avec filtre et export, page Réglages avec changement de langue immédiat.
@@ -37,12 +37,21 @@ Le projet est autonome. Le dépôt GitHub est `nexgen999/PS5-Fedora_Web-Server-M
   - réglages par version : `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time` et nombre de processus `max_children` (1 à 32), avec **estimation de RAM du pool** affichée (processus × `memory_limit` + 20 % de buffers) ; valeurs par défaut petites (2 processus, 128M) car la machine a 12/14 Go et tourne sur CPU ;
   - ces réglages s'appliquent aux pools des sites de la version : la version PHP choisie dans le formulaire d'un site pilote le socket FPM, le dossier de pool et la configuration générée (`/etc/php.d/99-hostdeck.ini` pour 8.5, `/etc/opt/remi/phpXX/php.d/99-hostdeck.ini` pour les versions Remi ; sockets dans `/run/php-fpm/` ou `/var/opt/remi/phpXX/run/php-fpm/`) ;
   - même cycle : aperçu → confirmation → sauvegarde `php-…` → écriture atomique → `php-fpm -t` → `systemctl reload-or-restart phpXX-php-fpm` → annulation si échec → journal.
+- **Étape 5 — MariaDB** : page **Bases de données** :
+  - état du service `mariadb` (non installé, installé/arrêté, actif) ; bouton **Installer MariaDB** (`dnf install -y mariadb-server mariadb`, puis `systemctl enable --now mariadb`) et bouton **Démarrer MariaDB** si le service est arrêté ;
+  - **Premier durcissement** (équivalent `mariadb-secure-installation`, sans mot de passe root) : `mysql_install_db` est déjà fait par le paquet ; HostDeck supprime les comptes anonymes, la base `test`, les accès `root` depuis tout hôte autre que `localhost`, et limite `root@localhost` au socket Unix (`IDENTIFIED VIA unix_socket`), puis vérifie le résultat par requêtes en lecture ; si la vérification échoue, l'action est signalée en échec dans le journal ;
+  - liste des bases gérées avec utilisateur dédié, hôte `localhost`, site lié, bloc de configuration prêt à copier (`DB_HOST`, `DB_NAME`, `DB_USER`) et taille des sauvegardes ; vue « Bases de données » et « Utilisateurs » via `mariadb --protocol=socket --user=root --batch --skip-column-names` ;
+  - **création** d'une base `utf8mb4` (`utf8mb4_unicode_ci`) avec utilisateur dédié `'utilisateur'@'localhost'` et mot de passe généré (24 caractères alphanumériques) : aperçu SQL avant confirmation, écriture atomique du secret en 0600 dans `/etc/hostdeck/secrets/<base>.txt`, affichage **une seule fois** dans une boîte de dialogue avec bouton **Copier le mot de passe**, métadonnées dans `/etc/hostdeck/db/databases.json` ; le mot de passe n'est jamais écrit dans le journal ;
+  - **rattachement d'une base à un site** depuis la page **Sites** : bloc « Base de données liée » avec le bloc de configuration copiable (hôte `localhost`, base, utilisateur), boutons **Copier le bloc de configuration** et **Délier la base**, bouton **Lier une base de données** ouvrant une fenêtre de choix avec aperçu du bloc ;
+  - **sauvegarde manuelle** d'une base : `mariadb-dump --protocol=socket --user=root --single-transaction --routines --triggers` vers `/var/backups/hostdeck/<base>-<horodatage>.sql` en 0600, taille affichée et inscrite au journal ;
+  - **suppression** d'une base : confirmation obligatoire, `mariadb-dump` **obligatoire avant** toute suppression (jamais de suppression sans sauvegarde réussie), suppression de la base, de l'utilisateur `'utilisateur'@'localhost'` et du fichier de secret, puis vérification ; si la vérification échoue après suppression, le dump est réinjecté ;
+  - **sécurité** : accès `root` par socket Unix uniquement, aucun mot de passe root stocké ; aucune requête SQL construite par concaténation depuis l'interface : noms validés par expressions strictes (`^[a-z][a-z0-9_]{0,31}$` pour les bases, `^[a-z][a-z0-9_]{0,15}$` pour les utilisateurs, bases et comptes système refusés), SQL lancé avec des arguments fixes et envoyé par l'entrée standard, aucune commande shell ;
+  - même cycle : aperçu → confirmation → sauvegarde de configuration (`mariadb-…`) → exécution → vérification → annulation → journal ; actions `db.*` enregistrées dans le journal avec le mot de passe masqué.
 
 Les autres pages affichent « Page en préparation » avec l'étape prévue :
 
 | Étape | Contenu |
 |---|---|
-| 5 | MariaDB : bases, utilisateurs, mots de passe générés |
 | 6 | Accès et domaines : DDNS changeip, Let's Encrypt, reverse proxy HTTPS |
 | 7 | Applications web : WordPress, h5ai |
 | 8 | Conteneurs : Podman ou Docker, formulaire et compose |
@@ -71,6 +80,14 @@ Les autres pages affichent « Page en préparation » avec l'étape prévue :
 | `php.configure` | oui | valide et écrit les réglages (`99-hostdeck.ini` + métadonnées `/etc/hostdeck/php/<version>.json`), `php-fpm -t`, recharge l'unité, annule si échec |
 | `php.extensions.install` | oui | `dnf install -y phpXX-php-<ext>` (ou `php-<ext>` pour 8.5), `php-fpm -t`, recharge l'unité |
 | `php.test` | oui | `php-fpm -t` (ou `phpXX-fpm -t`) pour une version |
+| `db.list` | non | bases gérées, état de `mariadb` et disponibilité des binaires MariaDB |
+| `db.install` | oui | `dnf install -y mariadb-server mariadb`, vérification du client, `systemctl enable --now mariadb` (désactivation si le démarrage échoue) |
+| `db.start` | oui | `systemctl enable --now mariadb` |
+| `db.harden` | oui | sauvegarde, SQL fixe (comptes anonymes, base `test`, `root` limité à `localhost` par socket Unix), requêtes de vérification |
+| `db.create` | oui | sauvegarde, SQL fixe `CREATE DATABASE … utf8mb4` + `CREATE USER … @localhost` + `GRANT`, secret 0600, vérification, annulation si échec |
+| `db.dump` | oui | `mariadb-dump` vers `/var/backups/hostdeck/<base>-<horodatage>.sql` (0600), taille renvoyée |
+| `db.drop` | oui | `mariadb-dump` obligatoire puis suppression de la base, de l'utilisateur et du secret, vérification, réinjection du dump si échec |
+| `db.link` | oui | lie une base à un site (ou délie avec `database: "none"`) dans `/etc/hostdeck/db/databases.json` et renvoie le bloc de configuration |
 
 ## Captures
 
@@ -158,7 +175,7 @@ Un test vérifie que chaque chaîne `_("…")` du code existe dans les deux `.po
 python3 -m unittest discover -s tests -v
 ```
 
-183 tests couvrent : journal (fusion, tri, secrets masqués, export), chemins et préférences, lecture système (os-release, mémoire, SELinux, systemd, firewalld), assistant (liste blanche d'actions, unités et verbes refusés, refus sans root, journalisation), appelant polkit (codes 126/127, réponses invalides), collecte du tableau de bord, serveur web (test de configuration, installation avec ou sans autre serveur actif, échecs dnf/test/démarrage, bascule avec sauvegarde, échecs et retour arrière, état activé/arrêté, pare-feu, sauvegardes et purge), sites (validation des noms, domaines et dossiers racine, rendu Apache et nginx avec PHP/HTTPS/redirection, pools PHP-FPM avec `listen.acl_users` pour nginx, création/modification/désactivation/suppression de site, refus d'écraser un fichier étranger, annulation sur échec de test ou de rechargement, SELinux `semanage`/`restorecon`, installation PHP 8.5, test de configuration de site, collecte et mode démo), PHP multi-versions (spécifications et paquets parallèles Remi sans toucher au PHP système, validation des réglages et des extensions, estimation de RAM, rendu du fichier `99-hostdeck.ini` et des pools par version, installation à côté avec dépôt Remi, échecs dnf/test/démarrage, configuration avec sauvegarde, test, rechargement et annulation, extensions, test de configuration, site sur PHP 8.4 avec pool et socket dédiés, bascule de version d'un site, SELinux désactivé sauté proprement sans demande de `policycoreutils`), collecte de la page PHP et mode démo), traductions complètes.
+218 tests couvrent : journal (fusion, tri, secrets masqués, export), chemins et préférences, lecture système (os-release, mémoire, SELinux, systemd, firewalld), assistant (liste blanche d'actions, unités et verbes refusés, refus sans root, journalisation), appelant polkit (codes 126/127, réponses invalides), collecte du tableau de bord, serveur web (test de configuration, installation avec ou sans autre serveur actif, échecs dnf/test/démarrage, bascule avec sauvegarde, échecs et retour arrière, état activé/arrêté, pare-feu, sauvegardes et purge), sites (validation des noms, domaines et dossiers racine, rendu Apache et nginx avec PHP/HTTPS/redirection, pools PHP-FPM avec `listen.acl_users` pour nginx, création/modification/désactivation/suppression de site, refus d'écraser un fichier étranger, annulation sur échec de test ou de rechargement, SELinux `semanage`/`restorecon`, installation PHP 8.5, test de configuration de site, collecte et mode démo), PHP multi-versions (spécifications et paquets parallèles Remi sans toucher au PHP système, validation des réglages et des extensions, estimation de RAM, rendu du fichier `99-hostdeck.ini` et des pools par version, installation à côté avec dépôt Remi, échecs dnf/test/démarrage, configuration avec sauvegarde, test, rechargement et annulation, extensions, test de configuration, site sur PHP 8.4 avec pool et socket dédiés, bascule de version d'un site, SELinux désactivé sauté proprement sans demande de `policycoreutils`), collecte de la page PHP et mode démo), MariaDB (validation stricte des noms de bases et d'utilisateurs, politique du mot de passe généré, SQL fixe pour création/suppression/durcissement, refus des bases et comptes système, installation et démarrage avec échecs, durcissement et vérification, création avec secret 0600 et annulation, refus des doublons, sauvegarde `mariadb-dump` avec taille et échec sans fichier, suppression précédée du dump obligatoire et réinjection en cas d'échec, liaison et déliaison base-site avec bloc de configuration, lecture et mode démo, traductions), traductions complètes.
 
 ## Limites connues et vérifications sur une vraie Fedora
 
@@ -179,7 +196,11 @@ L'espace de développement ne fournit ni systemd, ni polkit, ni root, ni SELinux
 - SELinux est `Disabled` sur la Fedora PS5 cible : l'étiquetage est sauté sans erreur (ligne d'information dans la page Sites et dans le journal), aucun paquet `policycoreutils` n'est demandé ;
 - étape 4 : installation réelle du dépôt Remi (`https://rpms.remirepo.net/fedora/remi-release-<version>.rpm`) et des paquets `phpXX-php-*` ; vérifier sur la Fedora cible que `dnf` accepte `--enablerepo=remi-safe --enablerepo=remi` et que les chemins `/etc/opt/remi/phpXX/php-fpm.d/`, `/var/opt/remi/phpXX/run/php-fpm/` et les unités `phpXX-php-fpm` correspondent bien aux paquets installés ;
 - étape 4 : `php84 -v`, chargement réel des extensions (`phpXX -m`), accès de nginx/Apache aux sockets des versions Remi (éventuel booléen SELinux `httpd_can_network_connect` ou étiquette du dossier `/var/opt/remi/phpXX/run/php-fpm/` si SELinux est actif), rechargement réel des unités `phpXX-php-fpm` ;
-- étape 4 : la page Sites propose la version choisie parmi les versions installées ; vérifier l'aperçu du pool généré et l'estimation de RAM affichée dans la page PHP ; les captures de la page PHP ne sont pas fournies (pas de GTK4 dans cet espace).
+- étape 4 : la page Sites propose la version choisie parmi les versions installées ; vérifier l'aperçu du pool généré et l'estimation de RAM affichée dans la page PHP ; les captures de la page PHP ne sont pas fournies (pas de GTK4 dans cet espace) ;
+- étape 5 : installation réelle de `mariadb-server`/`mariadb` sur la Fedora cible, `systemctl enable --now mariadb`, connexion par socket Unix (`mariadb --protocol=socket --user=root`) et absence de mot de passe root enregistré ; vérifier que le durcissement (`DROP USER` anonymes, `DROP DATABASE test`, `ALTER USER IF EXISTS 'root'@'localhost' IDENTIFIED VIA unix_socket`) est accepté par la version de MariaDB de Fedora et que le compte `root@localhost` par socket reste utilisable ;
+- étape 5 : création réelle d'une base et d'un utilisateur, connexion PHP avec le mot de passe généré, contenu du fichier `/etc/hostdeck/secrets/<base>.txt` en 0600, affichage unique du mot de passe et bouton Copier ;
+- étape 5 : `mariadb-dump` réel (droits sur `/var/backups/hostdeck/`, taille affichée), suppression avec sauvegarde préalable, et réinjection du dump en cas d'échec ;
+- étape 5 : fenêtre « Lier une base de données » et bloc de configuration dans la page Sites ; les captures de la page Bases de données et de la page Sites modifiée ne sont pas fournies (pas de GTK4 dans cet espace).
 
 ## Feuille de route détaillée
 
