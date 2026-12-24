@@ -25,6 +25,7 @@ from hostdeck.engine.sites import (
     cert_paths,
     has_generated_header,
     meta_path,
+    normalize_proxies,
     normalize_site,
     pool_file,
     render_meta,
@@ -59,6 +60,8 @@ def dispatch(action: str, params: dict, context: dict) -> dict:
         return _sites_apply(params, context)
     if action == "sites.remove":
         return _sites_remove(params, context)
+    if action == "proxy.save":
+        return _proxy_save(params, context)
     if action == "site.test":
         return _site_test(params, context)
     if action == "php85.install":
@@ -307,6 +310,11 @@ def _sites_list(context: dict) -> dict:
         paths_for = vhost_paths(name)[server]
         conf_rel = paths_for["enabled" if enabled else "disabled"]
         domains = data.get("domains")
+        raw_proxies = data.get("proxies")
+        try:
+            proxies = normalize_proxies(raw_proxies if isinstance(raw_proxies, list) else [])
+        except SiteValidationError:
+            proxies = []
         site = {
             "name": name,
             "domains": [str(d) for d in domains] if isinstance(domains, list) else [],
@@ -317,6 +325,7 @@ def _sites_list(context: dict) -> dict:
             "redirect_https": bool(data.get("redirect_https", False)),
             "cert": str(data.get("cert") or "none"),
             "enabled": enabled,
+            "proxies": proxies,
             "conf_path": conf_rel,
             "conf_exists": _full(root, conf_rel).exists(),
             "meta_path": str(entry),
@@ -342,17 +351,36 @@ def _sites_list(context: dict) -> dict:
 # -- sites.apply -----------------------------------------------------------
 
 
-def _sites_apply(params: dict, context: dict) -> dict:
+def _sites_apply(params: dict, context: dict, action: str = "sites.apply") -> dict:
     paths = context["paths"]
     root = context["root"]
     run = context["run"]
     which = context["which"]
-    action = "sites.apply"
     try:
         site = normalize_site(params)
     except SiteValidationError as exc:
         raise ActionError("invalid_params", str(exc)) from exc
     name = site["name"]
+    # Emplacements proxy : fournis, sinon conservés depuis les métadonnées.
+    if "proxies" in params:
+        try:
+            proxies = normalize_proxies(params.get("proxies"))
+        except SiteValidationError as exc:
+            raise ActionError("invalid_params", str(exc)) from exc
+    else:
+        try:
+            existing = _read_meta(paths, name)
+            proxies = normalize_proxies(existing.get("proxies") if isinstance(existing.get("proxies"), list) else [])
+        except (ActionError, SiteValidationError):
+            proxies = []
+    site["proxies"] = proxies
+    if site["cert"] == "letsencrypt":
+        crt_rel, key_rel = cert_paths(name)
+        if not _full(root, crt_rel).exists() or not _full(root, key_rel).exists():
+            raise ActionError(
+                "cert_missing",
+                "Aucun certificat Let's Encrypt n'existe pour ce site : obtiens-le d'abord depuis la page Accès et domaines.",
+            )
     server = site["server"]
     spec = WEB_SERVERS[server]
     binary = _server_binary(spec, which)
@@ -375,6 +403,7 @@ def _sites_apply(params: dict, context: dict) -> dict:
         "enabled": site["enabled"],
         "cert": site["cert"],
         "redirect_https": site["redirect_https"],
+        "proxies": len(proxies),
     }
 
     # 1) Plan des fichiers et refus d'écraser un fichier étranger.
@@ -582,6 +611,29 @@ def _sites_apply(params: dict, context: dict) -> dict:
 
 
 # -- sites.remove ----------------------------------------------------------
+
+
+def _proxy_save(params: dict, context: dict) -> dict:
+    """Remplace les emplacements proxy d'un site via le cycle sites.apply."""
+    paths = context["paths"]
+    try:
+        name = validate_name(params.get("name"))
+    except SiteValidationError as exc:
+        raise ActionError("invalid_params", str(exc)) from exc
+    meta = _read_meta(paths, name)
+    merged = {
+        "name": name,
+        "domains": meta.get("domains"),
+        "docroot": meta.get("docroot"),
+        "server": meta.get("server"),
+        "php": meta.get("php", "none"),
+        "php_pool": meta.get("php_pool", "site"),
+        "redirect_https": bool(meta.get("redirect_https", False)),
+        "cert": meta.get("cert", "none"),
+        "enabled": bool(meta.get("enabled", True)),
+        "proxies": params.get("proxies"),
+    }
+    return _sites_apply(merged, context, action="proxy.save")
 
 
 def _read_meta(paths, name: str) -> dict:
