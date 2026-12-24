@@ -1584,3 +1584,195 @@ msgstr "À jour : l'IP publiée ({remote}) correspond à l'IP locale ({local})."
 
 msgid "À renouveler"
 msgstr "À renouveler"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Administration : {url}"
+msgstr "Administration : {url}"
+
+msgid "Administration à terminer"
+msgstr "Administration à terminer"
+
+msgid "Affichage des fichiers"
+msgstr "Affichage des fichiers"
+
+msgid "Affiché une seule fois · secret root en 0600 : {path}"
+msgstr "Affiché une seule fois · secret root en 0600 : {path}"
+
+msgid "Archive officielle https://wordpress.org/latest.tar.gz, wp-config.php avec clés de sécurité et base MariaDB liée."
+msgstr "Archive officielle https://wordpress.org/latest.tar.gz, wp-config.php avec clés de sécurité et base MariaDB liée."
+
+msgid "Autoriser l'écrasement du dossier non vide"
+msgstr "Autoriser l'écrasement du dossier non vide"
+
+msgid "Autoriser l'écriture dans le dossier"
+msgstr "Autoriser l'écriture dans le dossier"
+
+msgid "Avertissement : le compte apache est absent, le propriétaire n'a pas été changé."
+msgstr "Avertissement : le compte apache est absent, le propriétaire n'a pas été changé."
+
+msgid "Base : {database} · utilisateur {user}"
+msgstr "Base : {database} · utilisateur {user}"
+
+msgid "Base « {database} » · utilisateur {user} · préfixe {prefix}"
+msgstr "Base « {database} » · utilisateur {user} · préfixe {prefix}"
+
+msgid "Catalogue"
+msgstr "Catalogue"
+
+msgid "Ce mot de passe est affiché une seule fois. Il est enregistré en 0600 dans /etc/hostdeck/secrets/."
+msgstr "Ce mot de passe est affiché une seule fois. Il est enregistré en 0600 dans /etc/hostdeck/secrets/."
+
+msgid "Copier le lien"
+msgstr "Copier le lien"
+
+msgid "Dernière version publiée sur GitHub, dossier téléchargeable en lecture seule par défaut."
+msgstr "Dernière version publiée sur GitHub, dossier téléchargeable en lecture seule par défaut."
+
+msgid "Domaines du nouveau site (séparés par des virgules)"
+msgstr "Domaines du nouveau site (séparés par des virgules)"
+
+msgid "Dossier"
+msgstr "Dossier"
+
+msgid "Dossier : {path}"
+msgstr "Dossier : {path}"
+
+msgid "Dossier racine (vide = /srv/www/hostdeck/nom)"
+msgstr "Dossier racine (vide = /srv/www/hostdeck/nom)"
+
+msgid "Dossier téléchargeable"
+msgstr "Dossier téléchargeable"
+
+msgid "Désactivé : fichiers 0444 et dossiers 0555"
+msgstr "Désactivé : fichiers 0444 et dossiers 0555"
+
+msgid "E-mail administrateur (vide = admin@domaine)"
+msgstr "E-mail administrateur (vide = admin@domaine)"
+
+msgid "Fichier de secret illisible"
+msgstr "Fichier de secret illisible"
+
+msgid "Grille"
+msgstr "Grille"
+
+msgid "Icônes"
+msgstr "Icônes"
+
+msgid "Impossible de lire les applications : {error}"
+msgstr "Impossible de lire les applications : {error}"
+
+msgid "Impossible de lire les applications."
+msgstr "Impossible de lire les applications."
+
+msgid "Installation de WordPress"
+msgstr "Installation de WordPress"
+
+msgid "Installation de WordPress…"
+msgstr "Installation de WordPress…"
+
+msgid "Installation de h5ai"
+msgstr "Installation de h5ai"
+
+msgid "Installation de h5ai…"
+msgstr "Installation de h5ai…"
+
+msgid "Installer WordPress"
+msgstr "Installer WordPress"
+
+msgid "Installer WordPress ?"
+msgstr "Installer WordPress ?"
+
+msgid "Installer h5ai"
+msgstr "Installer h5ai"
+
+msgid "Installer h5ai ?"
+msgstr "Installer h5ai ?"
+
+msgid "Installé le {date} · version {version}"
+msgstr "Installé le {date} · version {version}"
+
+msgid "L'archive téléchargée est invalide"
+msgstr "L'archive téléchargée est invalide"
+
+msgid "Le compte admin n'a pas pu être créé automatiquement : termine l'installation depuis le lien d'administration."
+msgstr "Le compte admin n'a pas pu être créé automatiquement : termine l'installation depuis le lien d'administration."
+
+msgid "Le compte admin n'a pas été créé automatiquement : termine l'installation depuis le lien d'administration."
+msgstr "Le compte admin n'a pas été créé automatiquement : termine l'installation depuis le lien d'administration."
+
+msgid "Le contenu actuel du dossier sera sauvegardé avant remplacement."
+msgstr "Le contenu actuel du dossier sera sauvegardé avant remplacement."
+
+msgid "Le dossier cible n'est pas vide"
+msgstr "Le dossier cible n'est pas vide"
+
+msgid "Le fichier des applications gérées n'est pas lisible."
+msgstr "Le fichier des applications gérées n'est pas lisible."
+
+msgid "Le téléchargement a échoué"
+msgstr "Le téléchargement a échoué"
+
+msgid "Lecture des applications web"
+msgstr "Lecture des applications web"
+
+msgid "Lecture seule"
+msgstr "Lecture seule"
+
+msgid "Lien"
+msgstr "Lien"
+
+msgid "Lien : {url}"
+msgstr "Lien : {url}"
+
+msgid "Lien copié dans le presse-papiers."
+msgstr "Lien copié dans le presse-papiers."
+
+msgid "Liste détaillée"
+msgstr "Liste détaillée"
+
+msgid "Mot de passe : {password}"
+msgstr "Mot de passe : {password}"
+
+msgid "Mot de passe admin"
+msgstr "Mot de passe admin"
+
+msgid "Nom du nouveau site"
+msgstr "Nom du nouveau site"
+
+msgid "Sauvegarde du dossier : {name}"
+msgstr "Sauvegarde du dossier : {name}"
+
+msgid "Sauvegarde préalable du contenu dans /etc/hostdeck/backups/"
+msgstr "Sauvegarde préalable du contenu dans /etc/hostdeck/backups/"
+
+msgid "Site : {url}"
+msgstr "Site : {url}"
+
+msgid "Site cible"
+msgstr "Site cible"
+
+msgid "Titre affiché"
+msgstr "Titre affiché"
+
+msgid "Titre du site (vide = nom du site)"
+msgstr "Titre du site (vide = nom du site)"
+
+msgid "Utilisateur : {user}"
+msgstr "Utilisateur : {user}"
+
+msgid "Version : {version}"
+msgstr "Version : {version}"
+
+msgid "WordPress est installé"
+msgstr "WordPress est installé"
+
+msgid "h5ai est installé"
+msgstr "h5ai est installé"
+
+msgid "systemd est indisponible : les installations sont désactivées."
+msgstr "systemd est indisponible : les installations sont désactivées."
+
+msgid "Écriture autorisée"
+msgstr "Écriture autorisée"
