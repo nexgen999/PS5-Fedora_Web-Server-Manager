@@ -27,6 +27,11 @@ ACTION_LABELS = {
     "site.test": N_("Test de configuration"),
     "php85.install": N_("Installation de PHP 8.5"),
     "selinux.fcontext": N_("Étiquetage SELinux"),
+    "php.list": N_("Lecture des versions de PHP"),
+    "php.install": N_("Installation de PHP à côté"),
+    "php.configure": N_("Réglages PHP"),
+    "php.extensions.install": N_("Installation d'extensions PHP"),
+    "php.test": N_("Test de configuration PHP"),
 }
 
 ERROR_TITLES = {
@@ -52,6 +57,7 @@ ERROR_TITLES = {
     "reload_failed": N_("Le rechargement a échoué"),
     "cert_failed": N_("Certificat impossible à créer"),
     "write_failed": N_("L'écriture a échoué"),
+    "repo_failed": N_("Le dépôt Remi n'a pas pu être installé"),
     "internal_error": N_("Erreur interne"),
 }
 

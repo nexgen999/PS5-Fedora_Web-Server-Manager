@@ -188,5 +188,7 @@ def demo_sites(paths=None) -> dict:
         "active": ["apache"],
         "php85_installed": True,
         "php_fpm_active": True,
+        "php_versions": {"8.3": False, "8.4": True, "8.5": True, "8.6": False},
+        "selinux": "disabled",
         "warnings": [DEMO_WARNING],
     }
