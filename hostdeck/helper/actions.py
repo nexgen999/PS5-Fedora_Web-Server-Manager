@@ -61,6 +61,11 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
         "etc/opt/remi",
         "etc/hostdeck/php",
     ),
+    "mariadb": (
+        "etc/my.cnf",
+        "etc/my.cnf.d",
+        "etc/hostdeck/db",
+    ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
 
@@ -86,4 +91,12 @@ ACTIONS: dict[str, ActionSpec] = {
     "php.configure": ActionSpec("php.configure", needs_root=True, privileged=True),
     "php.extensions.install": ActionSpec("php.extensions.install", needs_root=True, privileged=True),
     "php.test": ActionSpec("php.test", needs_root=True, privileged=True),
+    "db.list": ActionSpec("db.list", needs_root=False, privileged=False),
+    "db.install": ActionSpec("db.install", needs_root=True, privileged=True),
+    "db.start": ActionSpec("db.start", needs_root=True, privileged=True),
+    "db.harden": ActionSpec("db.harden", needs_root=True, privileged=True),
+    "db.create": ActionSpec("db.create", needs_root=True, privileged=True),
+    "db.dump": ActionSpec("db.dump", needs_root=True, privileged=True),
+    "db.drop": ActionSpec("db.drop", needs_root=True, privileged=True),
+    "db.link": ActionSpec("db.link", needs_root=True, privileged=True),
 }
