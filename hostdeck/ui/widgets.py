@@ -51,6 +51,9 @@ ACTION_LABELS = {
     "cert.issue": N_("Obtention d'un certificat Let's Encrypt"),
     "cert.renew": N_("Renouvellement des certificats Let's Encrypt"),
     "proxy.save": N_("Application des emplacements proxy"),
+    "apps.list": N_("Lecture des applications web"),
+    "apps.install_wordpress": N_("Installation de WordPress"),
+    "apps.install_h5ai": N_("Installation de h5ai"),
 }
 
 ERROR_TITLES = {
@@ -99,6 +102,11 @@ ERROR_TITLES = {
     "port80_blocked": N_("Port 80 bloqué ou inaccessible"),
     "site_disabled": N_("Le site est désactivé"),
     "renew_timer_failed": N_("Minuteur certbot-renew non activé"),
+    "docroot_not_empty": N_("Le dossier cible n'est pas vide"),
+    "download_failed": N_("Le téléchargement a échoué"),
+    "archive_invalid": N_("L'archive téléchargée est invalide"),
+    "no_active_server": N_("Aucun serveur web actif"),
+    "secret_missing": N_("Fichier de secret illisible"),
     "internal_error": N_("Erreur interne"),
 }
 

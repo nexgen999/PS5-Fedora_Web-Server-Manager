@@ -75,6 +75,12 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
         "etc/hostdeck/secrets/ddns.txt",
         "etc/hostdeck/sites",
     ),
+    "apps": (
+        "etc/hostdeck/apps",
+        "etc/hostdeck/sites",
+        "etc/httpd/conf.d",
+        "etc/nginx/conf.d",
+    ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
 
@@ -119,4 +125,7 @@ ACTIONS: dict[str, ActionSpec] = {
     "cert.issue": ActionSpec("cert.issue", needs_root=True, privileged=True),
     "cert.renew": ActionSpec("cert.renew", needs_root=True, privileged=True),
     "proxy.save": ActionSpec("proxy.save", needs_root=True, privileged=True),
+    "apps.list": ActionSpec("apps.list", needs_root=False, privileged=False),
+    "apps.install_wordpress": ActionSpec("apps.install_wordpress", needs_root=True, privileged=True),
+    "apps.install_h5ai": ActionSpec("apps.install_h5ai", needs_root=True, privileged=True),
 }
