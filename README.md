@@ -8,7 +8,7 @@ L'interface est disponible en français et en anglais.
 
 Le projet est autonome. Le dépôt GitHub est `nexgen999/PS5-Fedora_Web-Server-Manager`.
 
-## État actuel : étapes 0 à 3 livrées
+## État actuel : étapes 0 à 4 livrées
 
 - **Étape 0 — squelette** : fenêtre libadwaita avec barre latérale et 12 pages, traductions FR/EN, préférences utilisateur, page À propos, icône, fichier `.desktop`, build Meson, captures de test.
 - **Étape 1 — moteur** : couche moteur sans GTK, assistant privilégié lancé par polkit (`pkexec`), journal des commandes (JSONL), tableau de bord **en lecture seule**, page Journal avec filtre et export, page Réglages avec changement de langue immédiat.
@@ -29,12 +29,19 @@ Le projet est autonome. Le dépôt GitHub est `nexgen999/PS5-Fedora_Web-Server-M
   - dossier racine par défaut `/srv/www/hostdeck/<nom>` créé en 0755 (jamais 0777), étiquetage **SELinux** avec `semanage fcontext -a -t httpd_sys_content_t` puis `restorecon -R` (action `selinux.fcontext` séparée aussi) ;
   - cycle systématique : aperçu → confirmation → sauvegarde `/etc/hostdeck/backups/sites-…` → écriture atomique → `php-fpm -t` puis `httpd -t` / `nginx -t` → rechargement (`systemctl reload`, `systemctl reload-or-restart php-fpm`) → **annulation** (fichiers remis dans leur état précédent) si un test ou le rechargement échoue → journal.
   Le pare-feu est déjà couvert à l'étape 2 (ports 80 et 443).
+  Si SELinux est **désactivé** (`getenforce` → `Disabled`), l'étiquetage est sauté proprement : une ligne d'information l'indique dans la page Sites et dans le journal (`SELinux désactivé : étiquetage ignoré`), sans réclamer `policycoreutils` ni `semanage`.
+- **Étape 4 — PHP multi-versions** : page **PHP** :
+  - versions détectées : PHP 8.5 (Fedora, PHP système) et les paquets parallèles Remi 8.3, 8.4, 8.6 ; bouton **Installer à côté** qui installe le dépôt Remi si besoin puis `php83-php-cli`/`php84-php-cli`/`php86-php-cli`, `phpXX-php-fpm` et les extensions utiles, sans jamais toucher aux paquets `php-*` du système ; l'unité dédiée `phpXX-php-fpm` est activée et démarrée après `php-fpm -t` ;
+  - extensions par version (cases à cocher : `mbstring`, `xml`, `gd`, `mysqlnd`, `opcache`, `curl`, `zip`, `intl`, `bcmath`, paquets `phpXX-php-<ext>` ou `php-<ext>` pour 8.5) avec bouton **Installer les extensions cochées** ;
+  - état des unités `php-fpm` et `phpXX-php-fpm` (installé, actif, arrêté) ;
+  - réglages par version : `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time` et nombre de processus `max_children` (1 à 32), avec **estimation de RAM du pool** affichée (processus × `memory_limit` + 20 % de buffers) ; valeurs par défaut petites (2 processus, 128M) car la machine a 12/14 Go et tourne sur CPU ;
+  - ces réglages s'appliquent aux pools des sites de la version : la version PHP choisie dans le formulaire d'un site pilote le socket FPM, le dossier de pool et la configuration générée (`/etc/php.d/99-hostdeck.ini` pour 8.5, `/etc/opt/remi/phpXX/php.d/99-hostdeck.ini` pour les versions Remi ; sockets dans `/run/php-fpm/` ou `/var/opt/remi/phpXX/run/php-fpm/`) ;
+  - même cycle : aperçu → confirmation → sauvegarde `php-…` → écriture atomique → `php-fpm -t` → `systemctl reload-or-restart phpXX-php-fpm` → annulation si échec → journal.
 
 Les autres pages affichent « Page en préparation » avec l'étape prévue :
 
 | Étape | Contenu |
 |---|---|
-| 4 | PHP 8.3 / 8.4 / 8.5 / 8.6 en parallèle (Remi), extensions, pools, réglages |
 | 5 | MariaDB : bases, utilisateurs, mots de passe générés |
 | 6 | Accès et domaines : DDNS changeip, Let's Encrypt, reverse proxy HTTPS |
 | 7 | Applications web : WordPress, h5ai |
@@ -58,7 +65,12 @@ Les autres pages affichent « Page en préparation » avec l'étape prévue :
 | `sites.remove` | oui | sauvegarde puis supprime la conf, le pool et les métadonnées du site (le dossier racine est conservé), test, rechargement, annulation si échec |
 | `site.test` | oui | `httpd -t` ou `nginx -t` pour un site (d'après ses métadonnées) |
 | `php85.install` | oui | `dnf install -y php-cli php-fpm` + extensions utiles, `php-fpm -t`, `systemctl enable --now php-fpm` |
-| `selinux.fcontext` | oui | `semanage fcontext -a/-m -t httpd_sys_content_t` + `restorecon -R` sur un dossier de site |
+| `selinux.fcontext` | oui | `semanage fcontext -a/-m -t httpd_sys_content_t` + `restorecon -R` sur un dossier de site (sauté proprement si SELinux est désactivé) |
+| `php.list` | non | versions PHP détectées, réglages enregistrés, état SELinux |
+| `php.install` | oui | installe le dépôt Remi si besoin puis `phpXX-php-cli`, `phpXX-php-fpm` et les extensions utiles, `php-fpm -t`, `systemctl enable --now phpXX-php-fpm` |
+| `php.configure` | oui | valide et écrit les réglages (`99-hostdeck.ini` + métadonnées `/etc/hostdeck/php/<version>.json`), `php-fpm -t`, recharge l'unité, annule si échec |
+| `php.extensions.install` | oui | `dnf install -y phpXX-php-<ext>` (ou `php-<ext>` pour 8.5), `php-fpm -t`, recharge l'unité |
+| `php.test` | oui | `php-fpm -t` (ou `phpXX-fpm -t`) pour une version |
 
 ## Captures
 
@@ -104,6 +116,12 @@ sudo meson install -C builddir
 
 Le préfixe `/usr` est important : la politique polkit autorise l'assistant à l'emplacement `/usr/libexec/hostdeck/hostdeck-helper`.
 
+Les modes exécutables ne suivent pas toujours par les outils GitHub : après un clone ou une copie, rendre les lanceurs et scripts exécutables si besoin :
+
+```bash
+chmod +x bin/hostdeck bin/hostdeck-helper tools/compile_mo.py tools/screenshots.sh
+```
+
 L'installation place :
 
 - `hostdeck` dans `/usr/bin` et le paquet Python dans le dossier de `python3` ;
@@ -140,7 +158,7 @@ Un test vérifie que chaque chaîne `_("…")` du code existe dans les deux `.po
 python3 -m unittest discover -s tests -v
 ```
 
-141 tests couvrent : journal (fusion, tri, secrets masqués, export), chemins et préférences, lecture système (os-release, mémoire, SELinux, systemd, firewalld), assistant (liste blanche d'actions, unités et verbes refusés, refus sans root, journalisation), appelant polkit (codes 126/127, réponses invalides), collecte du tableau de bord, serveur web (test de configuration, installation avec ou sans autre serveur actif, échecs dnf/test/démarrage, bascule avec sauvegarde, échecs et retour arrière, état activé/arrêté, pare-feu, sauvegardes et purge), sites (validation des noms, domaines et dossiers racine, rendu Apache et nginx avec PHP/HTTPS/redirection, pools PHP-FPM avec `listen.acl_users` pour nginx, création/modification/désactivation/suppression de site, refus d'écraser un fichier étranger, annulation sur échec de test ou de rechargement, SELinux `semanage`/`restorecon`, installation PHP 8.5, test de configuration de site, collecte et mode démo), traductions complètes.
+183 tests couvrent : journal (fusion, tri, secrets masqués, export), chemins et préférences, lecture système (os-release, mémoire, SELinux, systemd, firewalld), assistant (liste blanche d'actions, unités et verbes refusés, refus sans root, journalisation), appelant polkit (codes 126/127, réponses invalides), collecte du tableau de bord, serveur web (test de configuration, installation avec ou sans autre serveur actif, échecs dnf/test/démarrage, bascule avec sauvegarde, échecs et retour arrière, état activé/arrêté, pare-feu, sauvegardes et purge), sites (validation des noms, domaines et dossiers racine, rendu Apache et nginx avec PHP/HTTPS/redirection, pools PHP-FPM avec `listen.acl_users` pour nginx, création/modification/désactivation/suppression de site, refus d'écraser un fichier étranger, annulation sur échec de test ou de rechargement, SELinux `semanage`/`restorecon`, installation PHP 8.5, test de configuration de site, collecte et mode démo), PHP multi-versions (spécifications et paquets parallèles Remi sans toucher au PHP système, validation des réglages et des extensions, estimation de RAM, rendu du fichier `99-hostdeck.ini` et des pools par version, installation à côté avec dépôt Remi, échecs dnf/test/démarrage, configuration avec sauvegarde, test, rechargement et annulation, extensions, test de configuration, site sur PHP 8.4 avec pool et socket dédiés, bascule de version d'un site, SELinux désactivé sauté proprement sans demande de `policycoreutils`), collecte de la page PHP et mode démo), traductions complètes.
 
 ## Limites connues et vérifications sur une vraie Fedora
 
@@ -157,7 +175,11 @@ L'espace de développement ne fournit ni systemd, ni polkit, ni root, ni SELinux
 - étape 3 : écriture réelle des hôtes virtuels et pools PHP-FPM, `httpd -t` / `nginx -t` sur les fichiers générés, `systemctl reload httpd|nginx`, `systemctl reload-or-restart php-fpm` ;
 - étape 3 : création du certificat auto-signé avec `openssl` (chemins `/etc/pki/tls/certs` et `/etc/pki/tls/private`), accès de nginx au socket PHP-FPM (`listen.acl_users`) et éventuel booléen SELinux `httpd_can_network_connect` à vérifier si nginx n'arrive pas à joindre le socket ;
 - étape 3 : `semanage fcontext` + `restorecon -R` sur `/srv/www/hostdeck/<nom>` (paquets `policycoreutils` et `policycoreutils-python-utils`), domaine dans le navigateur, ouverture réelle via `Gtk.UriLauncher`, copie dans le presse-papiers et boîte de dialogue « Parcourir » ;
-- étape 3 : les captures 10 à 12 de la page Sites et du formulaire n'ont pas pu être générées dans cet espace (GTK4/PyGObject absent) ; lancer `tools/screenshots.sh` sur Fedora pour les produire.
+- étape 3 : les captures 10 à 12 de la page Sites et du formulaire n'ont pas pu être générées dans cet espace (GTK4/PyGObject absent) ; lancer `tools/screenshots.sh` sur Fedora pour les produire ;
+- SELinux est `Disabled` sur la Fedora PS5 cible : l'étiquetage est sauté sans erreur (ligne d'information dans la page Sites et dans le journal), aucun paquet `policycoreutils` n'est demandé ;
+- étape 4 : installation réelle du dépôt Remi (`https://rpms.remirepo.net/fedora/remi-release-<version>.rpm`) et des paquets `phpXX-php-*` ; vérifier sur la Fedora cible que `dnf` accepte `--enablerepo=remi-safe --enablerepo=remi` et que les chemins `/etc/opt/remi/phpXX/php-fpm.d/`, `/var/opt/remi/phpXX/run/php-fpm/` et les unités `phpXX-php-fpm` correspondent bien aux paquets installés ;
+- étape 4 : `php84 -v`, chargement réel des extensions (`phpXX -m`), accès de nginx/Apache aux sockets des versions Remi (éventuel booléen SELinux `httpd_can_network_connect` ou étiquette du dossier `/var/opt/remi/phpXX/run/php-fpm/` si SELinux est actif), rechargement réel des unités `phpXX-php-fpm` ;
+- étape 4 : la page Sites propose la version choisie parmi les versions installées ; vérifier l'aperçu du pool généré et l'estimation de RAM affichée dans la page PHP ; les captures de la page PHP ne sont pas fournies (pas de GTK4 dans cet espace).
 
 ## Feuille de route détaillée
 
