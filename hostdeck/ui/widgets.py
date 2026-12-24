@@ -1,0 +1,167 @@
+"""Petits utilitaires d'interface et textes traduits partagés."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
+
+from hostdeck import i18n  # noqa: E402
+from hostdeck.i18n import N_, _  # noqa: E402
+
+ACTION_LABELS = {
+    "system.info": N_("Informations système"),
+    "systemd.status": N_("État des services"),
+    "systemd.control": N_("Contrôle d'un service"),
+    "webserver.install": N_("Installation d'un serveur web"),
+    "webserver.test": N_("Test de configuration"),
+    "webserver.switch": N_("Bascule de serveur web"),
+    "firewall.open_web": N_("Ouverture des ports HTTP et HTTPS"),
+    "backup.create": N_("Sauvegarde de configuration"),
+}
+
+ERROR_TITLES = {
+    "pkexec_missing": N_("pkexec est introuvable"),
+    "helper_missing": N_("Assistant HostDeck introuvable"),
+    "authorization_cancelled": N_("Autorisation annulée"),
+    "authorization_denied": N_("Autorisation refusée"),
+    "systemd_unavailable": N_("systemd indisponible"),
+    "not_installed": N_("Service non installé"),
+    "install_failed": N_("L'installation a échoué"),
+    "config_test_failed": N_("Test de configuration échoué"),
+    "start_failed": N_("Le démarrage a échoué"),
+    "stop_failed": N_("L'arrêt a échoué"),
+    "switch_failed": N_("La bascule a échoué"),
+    "backup_failed": N_("La sauvegarde a échoué"),
+    "firewalld_unavailable": N_("Pare-feu indisponible"),
+    "command_failed": N_("La commande a échoué"),
+    "invalid_params": N_("Paramètres invalides"),
+    "unknown_action": N_("Action inconnue"),
+    "unit_not_allowed": N_("Unité systemd non autorisée"),
+    "internal_error": N_("Erreur interne"),
+}
+
+ENABLED_LABELS = {
+    "enabled": N_("activé"),
+    "disabled": N_("désactivé"),
+    "static": N_("statique"),
+    "indirect": N_("indirect"),
+}
+
+
+def esc(text: object) -> str:
+    """Échappe un texte pour les libellés Pango (Adw.ActionRow interprète le balisage)."""
+    return GLib.markup_escape_text("" if text is None else str(text))
+
+
+def error_title(code: str) -> str:
+    """Titre traduit d'une erreur renvoyée par le moteur."""
+    if code in ERROR_TITLES:
+        return _(ERROR_TITLES[code])
+    return _("Erreur")
+
+
+def confirm_action(
+    window,
+    *,
+    heading: str,
+    body: str,
+    confirm_label: str,
+    on_confirm,
+    destructive: bool = False,
+) -> None:
+    """Affiche une confirmation ; ``on_confirm`` n'est appelé que si l'utilisateur valide."""
+    dialog = Adw.AlertDialog(heading=heading, body=body)
+    dialog.add_response("cancel", _("Annuler"))
+    dialog.add_response("confirm", confirm_label)
+    dialog.set_response_appearance(
+        "confirm",
+        Adw.ResponseAppearance.DESTRUCTIVE if destructive else Adw.ResponseAppearance.SUGGESTED,
+    )
+    dialog.set_default_response("cancel")
+    dialog.set_close_response("cancel")
+    dialog.connect(
+        "response",
+        lambda _dialog, response: on_confirm() if response == "confirm" else None,
+    )
+    dialog.present(window)
+
+
+def show_message(window, *, heading: str, body: str, close_label: str | None = None) -> None:
+    """Affiche un message d'information ou d'erreur avec un seul bouton."""
+    dialog = Adw.AlertDialog(heading=heading, body=body)
+    dialog.add_response("close", close_label or _("Fermer"))
+    dialog.set_close_response("close")
+    dialog.set_default_response("close")
+    dialog.present(window)
+
+
+def make_pill(text: str, style: str) -> Gtk.Label:
+    label = Gtk.Label(label=text)
+    label.add_css_class("hd-pill")
+    if style:
+        label.add_css_class(style)
+    label.set_halign(Gtk.Align.END)
+    label.set_valign(Gtk.Align.CENTER)
+    return label
+
+
+def service_status(service: dict) -> tuple[str, str]:
+    """Retourne (texte traduit, classe de style) pour l'état d'un service."""
+    if not service.get("installed"):
+        return _("Non installé"), "dim-label"
+    active = service.get("active")
+    if active == "active":
+        return _("Actif"), "success"
+    if active in ("activating", "reloading"):
+        return _("En cours"), "warning"
+    if active == "failed":
+        return _("En échec"), "error"
+    if active in ("inactive", "deactivating"):
+        return _("Arrêté"), "dim-label"
+    return _("État inconnu"), "dim-label"
+
+
+def service_subtitle(service: dict) -> str:
+    unit = f"{service.get('unit', '')}.service"
+    if not service.get("installed"):
+        return f"{unit} · " + _("non installé")
+    enabled = service.get("enabled")
+    if enabled is None:
+        return f"{unit} · " + _("état inconnu (systemd indisponible)")
+    label = _(ENABLED_LABELS[enabled]) if enabled in ENABLED_LABELS else str(enabled)
+    return f"{unit} · " + _("Démarrage automatique : {value}").format(value=label)
+
+
+def action_label(action: str) -> str:
+    if action in ACTION_LABELS:
+        return _(ACTION_LABELS[action])
+    return action
+
+
+def format_timestamp(ts: str) -> str:
+    try:
+        moment = datetime.fromisoformat(ts).astimezone()
+    except ValueError:
+        return ts
+    pattern = "%d/%m/%Y %H:%M:%S" if i18n.current_language() == "fr" else "%Y-%m-%d %H:%M:%S"
+    return moment.strftime(pattern)
+
+
+def format_gigabytes(kb: int | float | None) -> str:
+    if not kb:
+        return "—"
+    value = f"{float(kb) / 1048576:.1f}"
+    if i18n.current_language() == "fr":
+        value = value.replace(".", ",")
+    return f"{value} Go"
+
+
+def make_info_row(title: str, subtitle: str) -> Adw.ActionRow:
+    row = Adw.ActionRow(title=esc(title), subtitle=esc(subtitle))
+    row.set_activatable(False)
+    return row
