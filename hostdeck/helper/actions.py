@@ -84,6 +84,12 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
     "containers": (
         "etc/hostdeck/containers",
     ),
+    "ftp": (
+        "etc/hostdeck/ftp",
+        "etc/hostdeck/secrets",
+        "etc/systemd/system/vsftpd.service.d",
+        "etc/ssh/sshd_config.d/hostdeck-sftp.conf",
+    ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
 
@@ -140,4 +146,11 @@ ACTIONS: dict[str, ActionSpec] = {
     "containers.action": ActionSpec("containers.action", needs_root=True, privileged=True),
     "containers.logs": ActionSpec("containers.logs", needs_root=True, privileged=True),
     "containers.remove_image": ActionSpec("containers.remove_image", needs_root=True, privileged=True),
+    "ftp.list": ActionSpec("ftp.list", needs_root=False, privileged=False),
+    "ftp.install": ActionSpec("ftp.install", needs_root=True, privileged=True),
+    "ftp.configure": ActionSpec("ftp.configure", needs_root=True, privileged=True),
+    "ftp.account.create": ActionSpec("ftp.account.create", needs_root=True, privileged=True),
+    "sftp.account.create": ActionSpec("sftp.account.create", needs_root=True, privileged=True),
+    "ftp.account.password": ActionSpec("ftp.account.password", needs_root=True, privileged=True),
+    "ftp.account.remove": ActionSpec("ftp.account.remove", needs_root=True, privileged=True),
 }
