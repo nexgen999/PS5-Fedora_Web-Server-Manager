@@ -123,7 +123,7 @@ aperçu → confirmation → sauvegarde (`containers-…`) → exécution → v�
 - **Étape 9 — FTP et SFTP** :
   - page **FTP** : état du service `vsftpd` (version, actif/arrêté, démarrage automatique), bouton **Installer vsftpd** (`dnf install -y vsftpd`, écriture de la configuration gérée puis `systemctl
 enable --now vsftpd`, désactivation si le démarrage échoue), boutons **Activer le service** / **Arrêter le service** ; `proftpd` est détecté s'il est présent mais HostDeck reste sur `vsftpd` par
-défaut ; état de `sshd` pour SFTP (port 22) affiché dans la même section ;
+defaut ; état de `sshd` pour SFTP (port 22) affiché dans la même section ;
   - **comptes FTP** : création rattachée à un site existant (nom validé `^[a-z][a-z0-9-]{2,30}$`, noms système réservés refusés), compte système **sans shell** (`/sbin/nologin`), racine limitée au
 dossier du site (`chroot_local_user=YES`, `allow_writeable_chroot=YES`), **écriture autorisée ou lecture seule** au choix (réglage par compte `write_enable=NO` dans `/etc/hostdeck/ftp/users/<compte>`
 ; en écriture, ajout au groupe `apache` et `chmod -R g+rwX` sur le dossier du site), **mot de passe généré affiché une seule fois** avec bouton **Copier** et enregistré en 0600 dans
@@ -280,6 +280,16 @@ La feuille de route est terminée : toutes les étapes 0 à 11 sont livrées.
 d'installation) : `01-tableau-de-bord-reel.png`, `02-tableau-de-bord-demo.png`, `03-journal-demo.png`, `04-reglages.png`, `05-dashboard-en.png`, `06-serveur-web-demo.png`, `07-sites-demo.png`,
 `08-php-demo.png`, `09-bases-de-donnees-demo.png`, `10-acces-domaines-demo.png`, `11-applications-demo.png`, `12-conteneurs-demo.png`, `13-ftp-demo.png`, `14-messagerie-demo.png`,
 `15-journal-final-en.png`, `16-a-propos.png`, `17-site-formulaire.png`.
+
+## Installation en une ligne
+
+Clone le dépôt depuis GitHub, rend les scripts exécutables et lance l'installation :
+
+```bash
+git clone https://github.com/nexgen999/PS5-Fedora_Web-Server-Manager.git && cd PS5-Fedora_Web-Server-Manager && chmod +x bin/hostdeck bin/hostdeck-helper tools/*.sh tools/compile_mo.py && tools/install.sh
+```
+
+Cette commande installe les dépendances avec `dnf` (il faut donc Fedora et `sudo`), compile les traductions si `msgfmt` est présent et lance HostDeck. Pour ajouter l'installation dans `/usr` (actions root via polkit), ajoute `--install-system` à la fin : `tools/install.sh --install-system`.
 
 ## Prérequis (Fedora)
 
