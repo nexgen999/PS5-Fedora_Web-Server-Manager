@@ -10,6 +10,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
+from hostdeck.engine.databases import config_block, demo_databases  # noqa: E402
 from hostdeck.engine.demo import DEMO_WARNING, demo_sites  # noqa: E402
 from hostdeck.engine.runner import Result  # noqa: E402
 from hostdeck.engine.sites import (  # noqa: E402
@@ -50,6 +51,7 @@ class SitesPage(Gtk.Box):
         self._buttons: list[Gtk.Button] = []
         self._groups: list[Adw.PreferencesGroup] = []
         self.editor: "SiteEditor | None" = None
+        self.db_link: "DbLinkWindow | None" = None
 
         self._banner = Adw.Banner(title="")
         self._banner.set_revealed(False)
@@ -64,7 +66,9 @@ class SitesPage(Gtk.Box):
         if self._busy or self._loading:
             return
         if self._window.demo:
-            self._apply(demo_sites(self._window.paths))
+            data = demo_sites(self._window.paths)
+            data["databases"] = demo_databases(self._window.paths)["databases"]
+            self._apply(data)
             return
         self._loading = True
         self._update_buttons()
@@ -75,6 +79,13 @@ class SitesPage(Gtk.Box):
         error = None
         try:
             data = collect_sites(self._window.paths, self._window.runner)
+            if data is not None:
+                db_result = self._window.runner.call("db.list")
+                if db_result.ok:
+                    data["databases"] = db_result.data.get("databases", [])
+                else:
+                    data["databases"] = []
+                    data.setdefault("warnings", []).append("db_list_failed")
         except Exception as exc:  # défensif : la page ne doit jamais planter
             error = str(exc)
         GLib.idle_add(self._finish, data, error)
@@ -110,7 +121,7 @@ class SitesPage(Gtk.Box):
         self._update_banner(data)
         self._add_group(self._build_top_group(data))
         for site in data.get("sites", []):
-            self._add_group(self._build_site_group(site))
+            self._add_group(self._build_site_group(site, data))
         self._add_group(self._build_php_group(data))
         self._update_buttons()
 
@@ -128,6 +139,8 @@ class SitesPage(Gtk.Box):
                 texts.append(_("Impossible de lire la liste des sites."))
             elif code == "systemd_status_failed":
                 texts.append(_("Impossible de lire l'état des services."))
+            elif code == "db_list_failed":
+                texts.append(_("Impossible de lire les bases de données."))
         if not data.get("systemd", False):
             texts.append(_("systemd est indisponible : les actions sur les sites sont désactivées."))
         if not data.get("active"):
@@ -248,7 +261,8 @@ class SitesPage(Gtk.Box):
             group.add(button_row)
         return group
 
-    def _build_site_group(self, site: dict) -> Adw.PreferencesGroup:
+    def _build_site_group(self, site: dict, data: dict | None = None) -> Adw.PreferencesGroup:
+        data = data or self._data or {}
         server = site.get("server") if site.get("server") in WEB_SERVERS else "apache"
         server_label = SERVER_LABELS[server]
         enabled = bool(site.get("enabled"))
@@ -309,6 +323,84 @@ class SitesPage(Gtk.Box):
         else:
             https_text = _("Certificat auto-signé · redirection HTTP → HTTPS désactivée")
         group.add(make_info_row(_("HTTPS"), https_text))
+
+        databases = [item for item in data.get("databases", []) if isinstance(item, dict)]
+        linked = next((item for item in databases if item.get("site") == site.get("name")), None)
+        if linked is not None:
+            db_name = str(linked.get("database") or "")
+            db_user = str(linked.get("user") or "")
+            group.add(
+                make_info_row(
+                    _("Base de données liée"),
+                    _("Base « {database} » · utilisateur {user} · hôte localhost").format(
+                        database=db_name, user=db_user
+                    ),
+                )
+            )
+            block = config_block(db_name, db_user)
+            preview = Gtk.TextView()
+            preview.set_editable(False)
+            preview.set_cursor_visible(False)
+            preview.set_monospace(True)
+            preview.set_wrap_mode(Gtk.WrapMode.NONE)
+            preview.set_left_margin(10)
+            preview.set_right_margin(10)
+            preview.set_top_margin(8)
+            preview.set_bottom_margin(8)
+            preview.get_buffer().set_text(block)
+            preview.add_css_class("hd-preview")
+            scroll = Gtk.ScrolledWindow()
+            scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
+            scroll.set_min_content_height(120)
+            scroll.set_child(preview)
+            block_row = Adw.PreferencesRow()
+            block_row.set_activatable(False)
+            block_row.set_child(scroll)
+            group.add(block_row)
+            db_buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+            db_buttons.set_halign(Gtk.Align.END)
+            db_buttons.set_margin_top(9)
+            db_buttons.set_margin_bottom(9)
+            db_buttons.set_margin_start(12)
+            db_buttons.set_margin_end(12)
+            db_buttons.append(
+                self._make_button(
+                    _("Copier le bloc de configuration"),
+                    None,
+                    lambda text=block: self._on_copy_text(text),
+                )
+            )
+            db_buttons.append(
+                self._make_button(
+                    _("Délier la base"),
+                    None,
+                    lambda s=site: self._apply_db_link(str(s.get("name") or ""), "none"),
+                )
+            )
+            db_pref = Adw.PreferencesRow()
+            db_pref.set_activatable(False)
+            db_pref.set_child(db_buttons)
+            group.add(db_pref)
+        else:
+            group.add(make_info_row(_("Base de données liée"), _("Aucune")))
+            if databases:
+                db_buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+                db_buttons.set_halign(Gtk.Align.END)
+                db_buttons.set_margin_top(9)
+                db_buttons.set_margin_bottom(9)
+                db_buttons.set_margin_start(12)
+                db_buttons.set_margin_end(12)
+                db_buttons.append(
+                    self._make_button(
+                        _("Lier une base de données"),
+                        None,
+                        lambda s=site, d=databases: self._on_link_database(s, d),
+                    )
+                )
+                db_pref = Adw.PreferencesRow()
+                db_pref.set_activatable(False)
+                db_pref.set_child(db_buttons)
+                group.add(db_pref)
 
         labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         labels.set_halign(Gtk.Align.END)
@@ -614,6 +706,41 @@ class SitesPage(Gtk.Box):
                 heading=error_title("internal_error"),
                 body=_("Copie impossible : {error}").format(error=exc),
             )
+
+    # -- base de données liée ---------------------------------------------
+    def _on_copy_text(self, text: str) -> None:
+        try:
+            display = Gdk.Display.get_default()
+            if display is not None:
+                display.get_clipboard().set(text)
+            self._window.toast(_("Bloc de configuration copié dans le presse-papiers."))
+        except Exception as exc:
+            show_message(
+                self._window,
+                heading=error_title("internal_error"),
+                body=_("Copie impossible : {error}").format(error=exc),
+            )
+
+    def _on_link_database(self, site: dict, databases: list[dict]) -> None:
+        self.db_link = DbLinkWindow(self, site=site, databases=databases)
+        self.db_link.present()
+
+    def _apply_db_link(self, site_name: str, database: str) -> None:
+        def work():
+            result = self._window.runner.call(
+                "db.link", {"site": site_name, "database": database}, timeout=120
+            )
+            if not result.ok:
+                return result, None
+            if database == "none":
+                message = _("Base déliée du site « {name} ».").format(name=site_name)
+            else:
+                message = _("Base « {database} » liée au site « {name} ».").format(
+                    database=database, name=site_name
+                )
+            return result, message
+
+        self._run_action(_("Mise à jour du lien base-site…"), work)
 
     # -- PHP 8.5 ----------------------------------------------------------
     def _on_install_php(self) -> None:
@@ -992,3 +1119,98 @@ class SiteEditor(Adw.Window):
             confirm_label=confirm_label,
             on_confirm=lambda: self._page.apply_from_editor(params, self),
         )
+
+
+class DbLinkWindow(Adw.Window):
+    """Choix d'une base existante à lier à un site, avec aperçu du bloc de config."""
+
+    def __init__(self, page: SitesPage, *, site: dict, databases: list[dict]) -> None:
+        super().__init__()
+        self._page = page
+        self._window = page._window
+        self._site = site
+        self._databases = [item for item in databases if isinstance(item, dict)]
+        name = str(site.get("name") or "")
+        self.set_title(_("Lier une base de données"))
+        self.set_transient_for(self._window)
+        self.set_modal(True)
+        self.set_default_size(700, 560)
+
+        toolbar = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        header.set_show_start_title_buttons(False)
+        header.set_show_end_title_buttons(False)
+        cancel_button = Gtk.Button(label=_("Annuler"))
+        cancel_button.connect("clicked", lambda *_: self.close())
+        header.pack_start(cancel_button)
+        self._link_button = Gtk.Button(label=_("Lier"))
+        self._link_button.add_css_class("suggested-action")
+        self._link_button.connect("clicked", lambda *_: self._on_link())
+        header.pack_end(self._link_button)
+        toolbar.add_top_bar(header)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        content.set_margin_top(12)
+        content.set_margin_bottom(12)
+        content.set_margin_start(12)
+        content.set_margin_end(12)
+        intro = Gtk.Label(label=_("Choisis la base à lier au site « {name} ».").format(name=name))
+        intro.set_xalign(0)
+        intro.set_wrap(True)
+        content.append(intro)
+        names = [str(item.get("database") or "") for item in self._databases]
+        dropdown_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        dropdown_row.append(Gtk.Label(label=_("Base de données")))
+        self._dropdown = Gtk.DropDown.new_from_strings(names)
+        self._dropdown.set_hexpand(True)
+        self._dropdown.connect("notify::selected", lambda *_: self._update_preview())
+        dropdown_row.append(self._dropdown)
+        content.append(dropdown_row)
+        self._preview = Gtk.TextView()
+        self._preview.set_editable(False)
+        self._preview.set_cursor_visible(False)
+        self._preview.set_monospace(True)
+        self._preview.set_wrap_mode(Gtk.WrapMode.NONE)
+        self._preview.set_left_margin(10)
+        self._preview.set_right_margin(10)
+        self._preview.set_top_margin(8)
+        self._preview.set_bottom_margin(8)
+        self._preview.add_css_class("hd-preview")
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_vexpand(True)
+        scroll.set_child(self._preview)
+        content.append(scroll)
+        copy_button = Gtk.Button(label=_("Copier le bloc de configuration"))
+        copy_button.set_halign(Gtk.Align.END)
+        copy_button.connect("clicked", lambda *_: self._page._on_copy_text(self._current_block()))
+        content.append(copy_button)
+        toolbar.set_content(content)
+        self.set_content(toolbar)
+        self._update_preview()
+
+    def _current_record(self) -> dict | None:
+        index = self._dropdown.get_selected()
+        if 0 <= index < len(self._databases):
+            return self._databases[index]
+        return None
+
+    def _current_block(self) -> str:
+        record = self._current_record()
+        if record is None:
+            return ""
+        return config_block(str(record.get("database") or ""), str(record.get("user") or ""))
+
+    def _update_preview(self) -> None:
+        record = self._current_record()
+        self._link_button.set_sensitive(record is not None)
+        self._preview.get_buffer().set_text(self._current_block())
+
+    def _on_link(self) -> None:
+        record = self._current_record()
+        if record is None:
+            return
+        name = str(self._site.get("name") or "")
+        database = str(record.get("database") or "")
+        self.close()
+        self._page._apply_db_link(name, database)
