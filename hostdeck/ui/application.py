@@ -90,6 +90,16 @@ class HostDeckApplication(Adw.Application):
         quit_action = Gio.SimpleAction.new("quit", None)
         quit_action.connect("activate", lambda *_: self.quit())
         self.add_action(quit_action)
+        changelog = Gio.SimpleAction.new("changelog", None)
+        changelog.connect("activate", self._on_changelog)
+        self.add_action(changelog)
+
+    def _on_changelog(self, *_args) -> None:
+        from hostdeck.ui.changelog import create_changelog_window
+
+        window = create_changelog_window(self.window)
+        self._changelog_window = window
+        window.present()
 
     def _on_about(self, *_args) -> None:
         about = Adw.AboutWindow(

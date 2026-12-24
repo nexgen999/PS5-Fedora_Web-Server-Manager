@@ -42,7 +42,9 @@ install_data(
 )
 
 # Données de l'application
-install_data('data/org.nexgen999.HostDeck.svg', install_dir: datadir / 'icons/hicolor/scalable/apps')
+install_data('data/org.nexgen999.HostDeck.png', install_dir: datadir / 'icons/hicolor/256x256/apps')
+install_subdir('data/icons', install_dir: datadir / 'hostdeck')
+install_data('CHANGELOG.md', install_dir: datadir / 'hostdeck')
 install_data('data/org.nexgen999.HostDeck.desktop', install_dir: datadir / 'applications')
 install_data('data/org.nexgen999.HostDeck.appdata.xml', install_dir: datadir / 'metainfo')
 install_data('data/org.nexgen999.HostDeck.policy', install_dir: datadir / 'polkit-1/actions')
