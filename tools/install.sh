@@ -69,13 +69,13 @@ echo "Modes des scripts vérifiés (0755)."
 # Le clic droit sur l'icône propose « Désinstaller HostDeck ».
 repo_dir="$(pwd)"
 applications_dir="${HOME:-/root}/.local/share/applications"
-icons_dir="${HOME:-/root}/.local/share/icons/hicolor/scalable/apps"
+icons_dir="${HOME:-/root}/.local/share/icons/hicolor/256x256/apps"
 mkdir -p "$applications_dir" "$icons_dir"
-cp -f data/org.nexgen999.HostDeck.svg "$icons_dir/org.nexgen999.HostDeck.svg"
+cp -f data/org.nexgen999.HostDeck.png "$icons_dir/org.nexgen999.HostDeck.png"
 sed -e "s|^Exec=hostdeck$|Exec=$repo_dir/bin/hostdeck|" \
     -e "s|^Exec=hostdeck-uninstall$|Exec=$repo_dir/bin/hostdeck-uninstall|" \
     data/org.nexgen999.HostDeck.desktop > "$applications_dir/org.nexgen999.HostDeck.desktop"
-chmod 644 "$applications_dir/org.nexgen999.HostDeck.desktop" "$icons_dir/org.nexgen999.HostDeck.svg"
+chmod 644 "$applications_dir/org.nexgen999.HostDeck.desktop" "$icons_dir/org.nexgen999.HostDeck.png"
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database -q "$applications_dir" 2>/dev/null || true
 fi
