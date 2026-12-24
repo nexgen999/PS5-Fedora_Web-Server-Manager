@@ -152,6 +152,10 @@ def execute(
         from hostdeck.helper import app_actions
 
         return app_actions.dispatch(action, params, context)
+    if action.startswith("containers."):
+        from hostdeck.helper import container_actions
+
+        return container_actions.dispatch(action, params, context)
     raise ActionError("unknown_action", f"Action inconnue : {action}")  # pragma: no cover
 
 
