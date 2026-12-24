@@ -529,9 +529,6 @@ msgstr "Installer MariaDB, créer des bases et des utilisateurs avec un mot de p
 msgid "Accès et domaines"
 msgstr "Accès et domaines"
 
-msgid "DDNS changeip, certificats Let's Encrypt et reverse proxy HTTPS vers un port ou un service local."
-msgstr "DDNS changeip, certificats Let's Encrypt et reverse proxy HTTPS vers un port ou un service local."
-
 msgid "Applications web"
 msgstr "Applications web"
 
@@ -640,18 +637,11 @@ msgstr "Aucun serveur web actif : ouvrez la page Serveur web pour en démarrer u
 msgid "Aucun site"
 msgstr "Aucun site"
 
-
 msgid "Auto-signé (tests locaux)"
 msgstr "Auto-signé (tests locaux)"
 
 msgid "Certificat"
 msgstr "Certificat"
-
-msgid "Certificat auto-signé · redirection HTTP → HTTPS activée"
-msgstr "Certificat auto-signé · redirection HTTP → HTTPS activée"
-
-msgid "Certificat auto-signé · redirection HTTP → HTTPS désactivée"
-msgstr "Certificat auto-signé · redirection HTTP → HTTPS désactivée"
 
 msgid "Certificat impossible à créer"
 msgstr "Certificat impossible à créer"
@@ -797,7 +787,6 @@ msgstr "Pool PHP-FPM"
 msgid "Pool du site (socket dédié)"
 msgstr "Pool du site (socket dédié)"
 
-
 msgid "Pool partagé"
 msgstr "Pool partagé"
 
@@ -890,7 +879,6 @@ msgstr "Extensions de PHP {version}"
 
 msgid "Extensions installées pour PHP {version}."
 msgstr "Extensions installées pour PHP {version}."
-
 
 msgid "Impossible de lire les versions de PHP : {error}"
 msgstr "Impossible de lire les versions de PHP : {error}"
@@ -1218,3 +1206,381 @@ msgstr "Utilisateur dédié"
 
 msgid "systemd est indisponible : les actions sur MariaDB sont désactivées."
 msgstr "systemd est indisponible : les actions sur MariaDB sont désactivées."
+
+msgid " · WebSocket"
+msgstr " · WebSocket"
+
+msgid "Absent ou expiré"
+msgstr "Absent ou expiré"
+
+msgid "Activation du service DDNS"
+msgstr "Activation du service DDNS"
+
+msgid "Activation du service automatique DDNS…"
+msgstr "Activation du service automatique DDNS…"
+
+msgid "Activer la mise à jour DDNS automatique ?"
+msgstr "Activer la mise à jour DDNS automatique ?"
+
+msgid "Activer le service automatique"
+msgstr "Activer le service automatique"
+
+msgid "Adresse e-mail de contact (facultative)"
+msgstr "Adresse e-mail de contact (facultative)"
+
+msgid "Ajouter"
+msgstr "Ajouter"
+
+msgid "Application des emplacements proxy"
+msgstr "Application des emplacements proxy"
+
+msgid "Application des emplacements proxy…"
+msgstr "Application des emplacements proxy…"
+
+msgid "Appliquer"
+msgstr "Appliquer"
+
+msgid "Aucun certificat HostDeck à renouveler pour le moment."
+msgstr "Aucun certificat HostDeck à renouveler pour le moment."
+
+msgid "Aucun emplacement proxy."
+msgstr "Aucun emplacement proxy."
+
+msgid "Aucune URL de vérification"
+msgstr "Aucune URL de vérification"
+
+msgid "Certificat Let's Encrypt"
+msgstr "Certificat Let's Encrypt"
+
+msgid "Certificat Let's Encrypt absent"
+msgstr "Certificat Let's Encrypt absent"
+
+msgid "Certificat Let's Encrypt obtenu pour {name} · jours restants : {days}."
+msgstr "Certificat Let's Encrypt obtenu pour {name} · jours restants : {days}."
+
+msgid "Certificat auto-signé"
+msgstr "Certificat auto-signé"
+
+msgid "Certificats Let's Encrypt"
+msgstr "Certificats Let's Encrypt"
+
+msgid "Certificats renouvelés : {names}."
+msgstr "Certificats renouvelés : {names}."
+
+msgid "Chemin (exemple /api)"
+msgstr "Chemin (exemple /api)"
+
+msgid "Cible (exemple http://127.0.0.1:8080)"
+msgstr "Cible (exemple http://127.0.0.1:8080)"
+
+msgid "Compte bloqué par le fournisseur"
+msgstr "Compte bloqué par le fournisseur"
+
+msgid "Configuration DDNS"
+msgstr "Configuration DDNS"
+
+msgid "Configuration DDNS enregistrée (secret en 0600)."
+msgstr "Configuration DDNS enregistrée (secret en 0600)."
+
+msgid "Configuré"
+msgstr "Configuré"
+
+msgid "DDNS (nom de domaine dynamique)"
+msgstr "DDNS (nom de domaine dynamique)"
+
+msgid "DDNS changeip ou URL personnalisée, certificats Let's Encrypt et minuteur de renouvellement."
+msgstr "DDNS changeip ou URL personnalisée, certificats Let's Encrypt et minuteur de renouvellement."
+
+msgid "DDNS déjà à jour (nochg) pour {host} ({ip})."
+msgstr "DDNS déjà à jour (nochg) pour {host} ({ip})."
+
+msgid "DDNS mis à jour pour {host} ({ip})."
+msgstr "DDNS mis à jour pour {host} ({ip})."
+
+msgid "DDNS n'est pas configuré"
+msgstr "DDNS n'est pas configuré"
+
+msgid "Date d'expiration"
+msgstr "Date d'expiration"
+
+msgid "Domaines : {domains} · serveur : {server}"
+msgstr "Domaines : {domains} · serveur : {server}"
+
+msgid "Démarrage automatique"
+msgstr "Démarrage automatique"
+
+msgid "Désactivation du service DDNS"
+msgstr "Désactivation du service DDNS"
+
+msgid "Désactivation du service automatique DDNS…"
+msgstr "Désactivation du service automatique DDNS…"
+
+msgid "Désactiver la mise à jour DDNS automatique ?"
+msgstr "Désactiver la mise à jour DDNS automatique ?"
+
+msgid "Désactiver le service automatique"
+msgstr "Désactiver le service automatique"
+
+msgid "Emplacements proxy"
+msgstr "Emplacements proxy"
+
+msgid "Emplacements proxy du site « {name} » appliqués."
+msgstr "Emplacements proxy du site « {name} » appliqués."
+
+msgid "Emplacements proxy — {name}"
+msgstr "Emplacements proxy — {name}"
+
+msgid "Enregistrement DDNS"
+msgstr "Enregistrement DDNS"
+
+msgid "Enregistrement DDNS à corriger"
+msgstr "Enregistrement DDNS à corriger"
+
+msgid "Enregistrement DDNS à jour"
+msgstr "Enregistrement DDNS à jour"
+
+msgid "Enregistrement de la configuration DDNS…"
+msgstr "Enregistrement de la configuration DDNS…"
+
+msgid "Erreur du fournisseur DDNS"
+msgstr "Erreur du fournisseur DDNS"
+
+msgid "Fournisseur"
+msgstr "Fournisseur"
+
+msgid "Fournisseur : {provider} · hôte : {host}"
+msgstr "Fournisseur : {provider} · hôte : {host}"
+
+msgid "Fournisseur changeip.com ou URL personnalisée. Le mot de passe est enregistré en 0600 dans /etc/hostdeck/secrets/ et n'est jamais affiché ni journalisé."
+msgstr "Fournisseur changeip.com ou URL personnalisée. Le mot de passe est enregistré en 0600 dans /etc/hostdeck/secrets/ et n'est jamais affiché ni journalisé."
+
+msgid "Gérer les emplacements proxy"
+msgstr "Gérer les emplacements proxy"
+
+msgid "HostDeck va créer le dossier .well-known/acme-challenge du site, exécuter certbot certonly --webroot pour {domains}, copier le certificat dans /etc/pki/tls/, puis réécrire l'hôte virtuel avec HTTPS et recharger le serveur (avec sauvegarde, test de configuration et annulation en cas d'échec). Le port 80 doit être joignable depuis Internet ; si DNSSEC ou le port 80 bloquent la vérification, la cause probable est affichée."
+msgstr "HostDeck va créer le dossier .well-known/acme-challenge du site, exécuter certbot certonly --webroot pour {domains}, copier le certificat dans /etc/pki/tls/, puis réécrire l'hôte virtuel avec HTTPS et recharger le serveur (avec sauvegarde, test de configuration et annulation en cas d'échec). Le port 80 doit être joignable depuis Internet ; si DNSSEC ou le port 80 bloquent la vérification, la cause probable est affichée."
+
+msgid "HostDeck va exécuter certbot renew --non-interactive, recopier les certificats renouvelés dans /etc/pki/tls/ pour chaque site HostDeck en Let's Encrypt, puis recharger les serveurs web actifs."
+msgstr "HostDeck va exécuter certbot renew --non-interactive, recopier les certificats renouvelés dans /etc/pki/tls/ pour chaque site HostDeck en Let's Encrypt, puis recharger les serveurs web actifs."
+
+msgid "HostDeck va exécuter dnf install -y certbot python3-certbot-nginx python3-certbot-apache, puis activer le minuteur certbot-renew.timer s'il ne l'est pas."
+msgstr "HostDeck va exécuter dnf install -y certbot python3-certbot-nginx python3-certbot-apache, puis activer le minuteur certbot-renew.timer s'il ne l'est pas."
+
+msgid "HostDeck va exécuter systemctl disable --now hostdeck-ddns.timer puis supprimer les unités hostdeck-ddns.service et hostdeck-ddns.timer. La configuration DDNS et le secret sont conservés."
+msgstr "HostDeck va exécuter systemctl disable --now hostdeck-ddns.timer puis supprimer les unités hostdeck-ddns.service et hostdeck-ddns.timer. La configuration DDNS et le secret sont conservés."
+
+msgid "HostDeck va écrire les unités systemd hostdeck-ddns.service et hostdeck-ddns.timer, puis exécuter systemctl daemon-reload et systemctl enable --now hostdeck-ddns.timer. La mise à jour DDNS sera lancée toutes les 5 minutes."
+msgstr "HostDeck va écrire les unités systemd hostdeck-ddns.service et hostdeck-ddns.timer, puis exécuter systemctl daemon-reload et systemctl enable --now hostdeck-ddns.timer. La mise à jour DDNS sera lancée toutes les 5 minutes."
+
+msgid "IP locale introuvable"
+msgstr "IP locale introuvable"
+
+msgid "Identifiant"
+msgstr "Identifiant"
+
+msgid "Identifiant ou mot de passe refusé"
+msgstr "Identifiant ou mot de passe refusé"
+
+msgid "Illisible"
+msgstr "Illisible"
+
+msgid "Impossible de lire la configuration DDNS."
+msgstr "Impossible de lire la configuration DDNS."
+
+msgid "Impossible de lire les certificats."
+msgstr "Impossible de lire les certificats."
+
+msgid "Impossible de lire les domaines et certificats : {error}"
+msgstr "Impossible de lire les domaines et certificats : {error}"
+
+msgid "Incomplet"
+msgstr "Incomplet"
+
+msgid "Installation de certbot"
+msgstr "Installation de certbot"
+
+msgid "Installation de certbot…"
+msgstr "Installation de certbot…"
+
+msgid "Installe d'abord certbot."
+msgstr "Installe d'abord certbot."
+
+msgid "Installer certbot"
+msgstr "Installer certbot"
+
+msgid "Installer certbot ?"
+msgstr "Installer certbot ?"
+
+msgid "Interface réseau (vide = détection automatique)"
+msgstr "Interface réseau (vide = détection automatique)"
+
+msgid "Jours restants"
+msgstr "Jours restants"
+
+msgid "La requête DDNS a échoué"
+msgstr "La requête DDNS a échoué"
+
+msgid "Le site est désactivé"
+msgstr "Le site est désactivé"
+
+msgid "Le test du DDNS a échoué"
+msgstr "Le test du DDNS a échoué"
+
+msgid "Lecture de la configuration DDNS"
+msgstr "Lecture de la configuration DDNS"
+
+msgid "Lecture des certificats"
+msgstr "Lecture des certificats"
+
+msgid "Let's Encrypt (certbot)"
+msgstr "Let's Encrypt (certbot)"
+
+msgid "Mettre à jour maintenant"
+msgstr "Mettre à jour maintenant"
+
+msgid "Minuteur certbot-renew non activé"
+msgstr "Minuteur certbot-renew non activé"
+
+msgid "Minuteur de renouvellement certbot-renew.timer"
+msgstr "Minuteur de renouvellement certbot-renew.timer"
+
+msgid "Mise à jour DDNS"
+msgstr "Mise à jour DDNS"
+
+msgid "Mise à jour du DDNS…"
+msgstr "Mise à jour du DDNS…"
+
+msgid "Modèle d'appel (URL avec {hostname}, {ip}, {username}, {password})"
+msgstr "Modèle d'appel (URL avec {hostname}, {ip}, {username}, {password})"
+
+msgid "Mot de passe (laisser vide pour conserver)"
+msgstr "Mot de passe (laisser vide pour conserver)"
+
+msgid "Mot de passe requis pour le premier enregistrement."
+msgstr "Mot de passe requis pour le premier enregistrement."
+
+msgid "Nom d'hôte (exemple : maison.changeip.net)"
+msgstr "Nom d'hôte (exemple : maison.changeip.net)"
+
+msgid "Nom d'hôte inconnu"
+msgstr "Nom d'hôte inconnu"
+
+msgid "Non configuré"
+msgstr "Non configuré"
+
+msgid "Obtenir le certificat"
+msgstr "Obtenir le certificat"
+
+msgid "Obtenir un certificat Let's Encrypt"
+msgstr "Obtenir un certificat Let's Encrypt"
+
+msgid "Obtenir un certificat Let's Encrypt pour « {name} » ?"
+msgstr "Obtenir un certificat Let's Encrypt pour « {name} » ?"
+
+msgid "Obtention d'un certificat Let's Encrypt"
+msgstr "Obtention d'un certificat Let's Encrypt"
+
+msgid "Obtention du certificat Let's Encrypt pour {name}…"
+msgstr "Obtention du certificat Let's Encrypt pour {name}…"
+
+msgid "Paquets : certbot, python3-certbot-nginx et python3-certbot-apache"
+msgstr "Paquets : certbot, python3-certbot-nginx et python3-certbot-apache"
+
+msgid "Port 80 bloqué ou inaccessible"
+msgstr "Port 80 bloqué ou inaccessible"
+
+msgid "Problème DNS ou DNSSEC"
+msgstr "Problème DNS ou DNSSEC"
+
+msgid "Renouveler"
+msgstr "Renouveler"
+
+msgid "Renouveler ce certificat"
+msgstr "Renouveler ce certificat"
+
+msgid "Renouveler les certificats"
+msgstr "Renouveler les certificats"
+
+msgid "Renouveler les certificats Let's Encrypt ?"
+msgstr "Renouveler les certificats Let's Encrypt ?"
+
+msgid "Renouvellement des certificats Let's Encrypt"
+msgstr "Renouvellement des certificats Let's Encrypt"
+
+msgid "Renouvellement des certificats Let's Encrypt…"
+msgstr "Renouvellement des certificats Let's Encrypt…"
+
+msgid "Retirer"
+msgstr "Retirer"
+
+msgid "Secret"
+msgstr "Secret"
+
+msgid "Service automatique (minuteur toutes les 5 minutes)"
+msgstr "Service automatique (minuteur toutes les 5 minutes)"
+
+msgid "Service automatique DDNS activé (toutes les 5 minutes)."
+msgstr "Service automatique DDNS activé (toutes les 5 minutes)."
+
+msgid "Service automatique DDNS désactivé."
+msgstr "Service automatique DDNS désactivé."
+
+msgid "Test de l'enregistrement DDNS"
+msgstr "Test de l'enregistrement DDNS"
+
+msgid "Test de l'enregistrement DDNS…"
+msgstr "Test de l'enregistrement DDNS…"
+
+msgid "Tester l'enregistrement"
+msgstr "Tester l'enregistrement"
+
+msgid "Type de certificat"
+msgstr "Type de certificat"
+
+msgid "URL de vérification (facultative, renvoie l'IP publiée)"
+msgstr "URL de vérification (facultative, renvoie l'IP publiée)"
+
+msgid "Un emplacement proxy utilise déjà le chemin {path}."
+msgstr "Un emplacement proxy utilise déjà le chemin {path}."
+
+msgid "Unité : hostdeck-ddns.service · minuteur : hostdeck-ddns.timer"
+msgstr "Unité : hostdeck-ddns.service · minuteur : hostdeck-ddns.timer"
+
+msgid "Valide"
+msgstr "Valide"
+
+msgid "Vérifié par systemd : renouvellement automatique des certificats arrivant à expiration."
+msgstr "Vérifié par systemd : renouvellement automatique des certificats arrivant à expiration."
+
+msgid "WebSocket"
+msgstr "WebSocket"
+
+msgid "certbot a échoué"
+msgstr "certbot a échoué"
+
+msgid "certbot et ses greffons sont installés ; minuteur certbot-renew vérifié."
+msgstr "certbot et ses greffons sont installés ; minuteur certbot-renew vérifié."
+
+msgid "certbot n'est pas installé"
+msgstr "certbot n'est pas installé"
+
+msgid "certbot obtient un certificat en mode --webroot : le dossier .well-known/acme-challenge du site est servi sur le port 80, puis le site passe en HTTPS. Le certificat est copié dans /etc/pki/tls/ et le serveur est rechargé après test de configuration."
+msgstr "certbot obtient un certificat en mode --webroot : le dossier .well-known/acme-challenge du site est servi sur le port 80, puis le site passe en HTTPS. Le certificat est copié dans /etc/pki/tls/ et le serveur est rechargé après test de configuration."
+
+msgid "systemd est indisponible : le service DDNS automatique et les minuteurs sont désactivés."
+msgstr "systemd est indisponible : le service DDNS automatique et les minuteurs sont désactivés."
+
+msgid "{cert} · redirection HTTP → HTTPS activée"
+msgstr "{cert} · redirection HTTP → HTTPS activée"
+
+msgid "{cert} · redirection HTTP → HTTPS désactivée"
+msgstr "{cert} · redirection HTTP → HTTPS désactivée"
+
+msgid "À corriger : l'IP publiée est {remote}, l'IP locale est {local}. Utilise « Mettre à jour maintenant »."
+msgstr "À corriger : l'IP publiée est {remote}, l'IP locale est {local}. Utilise « Mettre à jour maintenant »."
+
+msgid "À jour : l'IP publiée ({remote}) correspond à l'IP locale ({local})."
+msgstr "À jour : l'IP publiée ({remote}) correspond à l'IP locale ({local})."
+
+msgid "À renouveler"
+msgstr "À renouveler"
