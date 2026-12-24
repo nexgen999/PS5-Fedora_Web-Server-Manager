@@ -32,6 +32,10 @@ UNIT_WHITELIST: dict[str, str] = {
     "dovecot": "dovecot",
     "vsftpd": "vsftpd",
     "firewalld": "firewall-cmd",
+    "hostdeck-ddns.service": "hostdeck-helper",
+    "hostdeck-ddns.timer": "hostdeck-helper",
+    "certbot-renew.service": "certbot",
+    "certbot-renew.timer": "certbot",
 }
 
 SERVICE_VERBS = ("start", "stop", "restart", "reload")
@@ -66,6 +70,11 @@ BACKUP_SOURCES: dict[str, tuple[str, ...]] = {
         "etc/my.cnf.d",
         "etc/hostdeck/db",
     ),
+    "domains": (
+        "etc/hostdeck/ddns",
+        "etc/hostdeck/secrets/ddns.txt",
+        "etc/hostdeck/sites",
+    ),
 }
 MAX_BACKUPS_PER_SCOPE = 10
 
@@ -99,4 +108,15 @@ ACTIONS: dict[str, ActionSpec] = {
     "db.dump": ActionSpec("db.dump", needs_root=True, privileged=True),
     "db.drop": ActionSpec("db.drop", needs_root=True, privileged=True),
     "db.link": ActionSpec("db.link", needs_root=True, privileged=True),
+    "ddns.list": ActionSpec("ddns.list", needs_root=False, privileged=False),
+    "ddns.save": ActionSpec("ddns.save", needs_root=True, privileged=True),
+    "ddns.check": ActionSpec("ddns.check", needs_root=True, privileged=True),
+    "ddns.update": ActionSpec("ddns.update", needs_root=True, privileged=True),
+    "ddns.enable": ActionSpec("ddns.enable", needs_root=True, privileged=True),
+    "ddns.disable": ActionSpec("ddns.disable", needs_root=True, privileged=True),
+    "cert.list": ActionSpec("cert.list", needs_root=False, privileged=False),
+    "cert.install": ActionSpec("cert.install", needs_root=True, privileged=True),
+    "cert.issue": ActionSpec("cert.issue", needs_root=True, privileged=True),
+    "cert.renew": ActionSpec("cert.renew", needs_root=True, privileged=True),
+    "proxy.save": ActionSpec("proxy.save", needs_root=True, privileged=True),
 }
