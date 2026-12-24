@@ -25,6 +25,7 @@ from hostdeck.ui.pages.php import PhpPage  # noqa: E402
 from hostdeck.ui.pages.placeholder import create_placeholder_page  # noqa: E402
 from hostdeck.ui.pages.settings import SettingsPage  # noqa: E402
 from hostdeck.ui.pages.webserver import WebServerPage  # noqa: E402
+from hostdeck.ui.icons import app_icon_path, service_icon_path  # noqa: E402
 
 # (id, icône, titre, étape, description) — étape 0 = page déjà construite.
 PAGE_DEFS = [
@@ -42,6 +43,18 @@ PAGE_DEFS = [
     ("settings", "emblem-system-symbolic", N_("Réglages"), 0, ""),
 ]
 PAGE_IDS = [item[0] for item in PAGE_DEFS]
+
+# Icônes de services (dashboardicons.com) affichées dans la barre latérale.
+SERVICE_ICONS = {
+    "server": "apache",
+    "php": "php",
+    "databases": "mariadb",
+    "access": "lets-encrypt",
+    "webapps": "wordpress",
+    "containers": "podman",
+    "ftp": "filezilla",
+    "mail": "postfix",
+}
 
 
 class HostDeckWindow(Adw.ApplicationWindow):
@@ -102,7 +115,14 @@ class HostDeckWindow(Adw.ApplicationWindow):
         sidebar_header = Adw.HeaderBar()
         sidebar_header.set_show_start_title_buttons(False)
         sidebar_header.set_show_end_title_buttons(False)
-        sidebar_header.set_title_widget(Adw.WindowTitle(title="HostDeck", subtitle=_("Serveur web local")))
+        title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        app_icon = app_icon_path()
+        if app_icon is not None:
+            brand = Gtk.Image.new_from_file(str(app_icon))
+            brand.set_pixel_size(28)
+            title_box.append(brand)
+        title_box.append(Adw.WindowTitle(title="HostDeck", subtitle=_("Serveur web local")))
+        sidebar_header.set_title_widget(title_box)
         sidebar_toolbar.add_top_bar(sidebar_header)
 
         self._listbox = Gtk.ListBox()
@@ -118,8 +138,13 @@ class HostDeckWindow(Adw.ApplicationWindow):
             box.set_margin_bottom(9)
             box.set_margin_start(10)
             box.set_margin_end(10)
-            icon = Gtk.Image.new_from_icon_name(icon_name)
-            icon.set_pixel_size(16)
+            service_path = service_icon_path(SERVICE_ICONS.get(page_id, ""))
+            if service_path is not None:
+                icon = Gtk.Image.new_from_file(str(service_path))
+                icon.set_pixel_size(18)
+            else:
+                icon = Gtk.Image.new_from_icon_name(icon_name)
+                icon.set_pixel_size(16)
             box.append(icon)
             label = Gtk.Label(label=_(title))
             label.set_halign(Gtk.Align.START)
@@ -150,6 +175,7 @@ class HostDeckWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         section1 = Gio.Menu()
         section1.append(_("Journal des commandes"), "win.journal")
+        section1.append("Journal des modifications", "app.changelog")
         section1.append(_("Réglages"), "win.settings")
         menu.append_section(None, section1)
         section2 = Gio.Menu()
