@@ -31,6 +31,73 @@ SENSITIVE_KEY_PARTS = (
 )
 DEFAULT_LIMIT = 200
 
+# Rotation : un journal au-delà de 1 Mo est renommé journal.1, journal.2…
+# (5 fichiers conservés). Voir la section Journal du README.
+MAX_JOURNAL_BYTES = 1024 * 1024
+ROTATE_KEEP = 5
+
+
+def action_scope(action: str) -> str:
+    """Portée d'une action : le préfixe avant le point (``systemd``, ``sites``, ``mail``…)."""
+    prefix = str(action or "").split(".", 1)[0].strip()
+    return prefix or "autre"
+
+
+def format_size(size: int | float | None) -> str:
+    """Taille lisible (octets, Ko ou Mo)."""
+    if size is None:
+        return "—"
+    value = float(max(0, size))
+    if value < 1024:
+        return f"{int(value)} o"
+    if value < 1024 * 1024:
+        return f"{value / 1024:.1f} Ko"
+    return f"{value / (1024 * 1024):.2f} Mo"
+
+
+def rotate_journal(path: Path, max_bytes: int = MAX_JOURNAL_BYTES, keep: int = ROTATE_KEEP) -> list[Path]:
+    """Fait tourner un journal trop volumineux ; retourne les fichiers renommés."""
+    try:
+        if path.stat().st_size <= max_bytes:
+            return []
+    except OSError:
+        return []
+    rotated: list[Path] = []
+    try:
+        oldest = path.with_name(f"{path.name}.{keep}")
+        if oldest.exists():
+            oldest.unlink()
+        for index in range(keep - 1, 0, -1):
+            source = path.with_name(f"{path.name}.{index}")
+            if source.exists():
+                source.rename(path.with_name(f"{path.name}.{index + 1}"))
+                rotated.append(source)
+        path.rename(path.with_name(f"{path.name}.1"))
+        rotated.append(path)
+    except OSError:
+        return rotated
+    return rotated
+
+
+def entry_to_text(entry: "JournalEntry") -> str:
+    """Une entrée du journal en une ligne de texte lisible (export .txt)."""
+    status = "OK" if entry.ok else "ECHEC"
+    origin = "root" if entry.privileged else "utilisateur"
+    code = "" if entry.exit_code is None else f" code={entry.exit_code}"
+    duration = "" if entry.duration_ms is None else f" {entry.duration_ms}ms"
+    parts = [
+        entry.ts,
+        status,
+        entry.action,
+        f"scope={action_scope(entry.action)}",
+        f"user={entry.user or '-'}",
+        origin + code + duration,
+    ]
+    line = " | ".join(parts) + " | " + (entry.command or "-")
+    if entry.error:
+        line += " | erreur: " + entry.error.replace("\n", " ")
+    return line
+
 
 def sanitize_params(value: Any) -> Any:
     """Remplace la valeur des champs sensibles par ``***``."""
@@ -120,6 +187,7 @@ class Journal:
         line = json.dumps(entry.to_dict(), ensure_ascii=False) + "\n"
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
+            rotate_journal(target)
             fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o640)
             try:
                 os.write(fd, line.encode("utf-8"))
@@ -159,6 +227,25 @@ class Journal:
                     self.warnings.append("system_log_unreadable")
         entries.sort(key=lambda item: item.ts, reverse=True)
         return entries[: max(0, limit)]
+
+    def export_text(
+        self, entries: list[JournalEntry] | None = None, destination: Path | None = None
+    ) -> Path:
+        """Écrit le journal (ou les entrées filtrées) dans un fichier .txt horodaté."""
+        if destination is None:
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            destination = self.paths.exports_dir / f"journal-{stamp}.txt"
+        selected = list(reversed(entries)) if entries is not None else list(reversed(self.read(limit=100000)))
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        lines = [
+            "# HostDeck — journal des commandes",
+            f"# Exporté le {now_iso()}",
+            f"# {len(selected)} entrées",
+            "",
+        ]
+        lines.extend(entry_to_text(item) for item in selected)
+        destination.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return destination
 
     def export(self, destination: Path | None = None) -> Path:
         """Écrit tout le journal lisible dans un fichier JSON et retourne son chemin."""

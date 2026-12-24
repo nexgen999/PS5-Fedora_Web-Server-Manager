@@ -20,7 +20,7 @@
   <releases>
     <release version="0.1.0" date="2026-12-24">
       <description>
-        <p>Squelette de l'application, tableau de bord en lecture seule, journal des commandes et assistant polkit.</p>
+        <p>Étapes 0 à 11 : interface complète (12 pages), assistant polkit, serveur web, sites, PHP, MariaDB, domaines et certificats, applications web, conteneurs, FTP/SFTP, messagerie, paquet RPM et script d'installation.</p>
       </description>
     </release>
   </releases>

@@ -6,7 +6,7 @@ import gi
 
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
-from gi.repository import Adw, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from hostdeck import PROJECT_URL, __version__  # noqa: E402
 from hostdeck.core.paths import SITES_DEFAULT_ROOT  # noqa: E402
@@ -54,13 +54,34 @@ class SettingsPage(Adw.PreferencesPage):
 
         # -- à propos ------------------------------------------------------
         about_group = Adw.PreferencesGroup(title=_("À propos"))
+        about_group.add(make_info_row(_("Projet"), "HostDeck"))
         about_group.add(make_info_row("HostDeck", _("Version {version}").format(version=__version__)))
         about_group.add(make_info_row(_("Licence"), "MIT"))
+        about_group.add(make_info_row(_("Crédit"), _("Développé par nexgen999")))
         repository_row = Adw.ActionRow(title=_("Dépôt"), subtitle=PROJECT_URL)
         repository_row.set_subtitle_selectable(True)
         repository_row.set_activatable(False)
         about_group.add(repository_row)
+
+        readme_row = Adw.ActionRow(
+            title=_("Ouvrir le README"),
+            subtitle=_("Documentation complète du projet (dépôt GitHub)"),
+        )
+        open_button = Gtk.Button(label=_("Ouvrir"))
+        open_button.set_valign(Gtk.Align.CENTER)
+        open_button.add_css_class("pill")
+        open_button.connect("clicked", self._on_open_readme)
+        readme_row.add_suffix(open_button)
+        readme_row.set_activatable_widget(open_button)
+        about_group.add(readme_row)
         self.add(about_group)
+
+    def _on_open_readme(self, *_args) -> None:
+        uri = PROJECT_URL + "/blob/main/README.md"
+        try:
+            Gio.AppInfo.launch_default_for_uri(uri, None)
+        except Exception as exc:  # défensif : navigateur absent
+            self._window.toast(_("Impossible d'ouvrir le navigateur : {error}").format(error=str(exc)))
 
     def _on_language_changed(self, dropdown, *_args) -> None:
         if not self._ready:
