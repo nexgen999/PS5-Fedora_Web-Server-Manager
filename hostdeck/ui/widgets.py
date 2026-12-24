@@ -54,6 +54,15 @@ ACTION_LABELS = {
     "apps.list": N_("Lecture des applications web"),
     "apps.install_wordpress": N_("Installation de WordPress"),
     "apps.install_h5ai": N_("Installation de h5ai"),
+    "containers.list": N_("Lecture des conteneurs Podman"),
+    "containers.install": N_("Installation de Podman"),
+    "containers.set_mode": N_("Choix du mode Podman"),
+    "containers.search": N_("Recherche d'image"),
+    "containers.pull": N_("Téléchargement d'image Podman"),
+    "containers.create": N_("Création d'un conteneur"),
+    "containers.action": N_("Action sur un conteneur"),
+    "containers.logs": N_("Lecture des journaux d'un conteneur"),
+    "containers.remove_image": N_("Suppression d'une image Podman"),
 }
 
 ERROR_TITLES = {
@@ -107,6 +116,12 @@ ERROR_TITLES = {
     "archive_invalid": N_("L'archive téléchargée est invalide"),
     "no_active_server": N_("Aucun serveur web actif"),
     "secret_missing": N_("Fichier de secret illisible"),
+    "podman_unavailable": N_("Podman n'est pas installé"),
+    "pull_failed": N_("Le téléchargement de l'image a échoué"),
+    "container_exists": N_("Ce nom de conteneur existe déjà"),
+    "unknown_container": N_("Conteneur inconnu"),
+    "unknown_image": N_("Image inconnue"),
+    "image_in_use": N_("Image utilisée par un conteneur"),
     "internal_error": N_("Erreur interne"),
 }
 
