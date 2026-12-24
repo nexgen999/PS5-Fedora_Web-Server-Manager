@@ -640,8 +640,6 @@ msgstr "Aucun serveur web actif : ouvrez la page Serveur web pour en démarrer u
 msgid "Aucun site"
 msgstr "Aucun site"
 
-msgid "Aucun, ou PHP 8.5 avec PHP-FPM"
-msgstr "Aucun, ou PHP 8.5 avec PHP-FPM"
 
 msgid "Auto-signé (tests locaux)"
 msgstr "Auto-signé (tests locaux)"
@@ -799,8 +797,6 @@ msgstr "Pool PHP-FPM"
 msgid "Pool du site (socket dédié)"
 msgstr "Pool du site (socket dédié)"
 
-msgid "Pool du site : socket dédié. Pool partagé : socket commun /run/php-fpm/hostdeck-shared.sock."
-msgstr "Pool du site : socket dédié. Pool partagé : socket commun /run/php-fpm/hostdeck-shared.sock."
 
 msgid "Pool partagé"
 msgstr "Pool partagé"
@@ -870,3 +866,127 @@ msgstr "systemd est indisponible : les actions sur les sites sont désactivées.
 
 msgid "Étiquetage SELinux"
 msgstr "Étiquetage SELinux"
+
+msgid "Aucun, ou {versions}"
+msgstr "Aucun, ou {versions}"
+
+msgid "Choisis au moins une extension à installer."
+msgstr "Choisis au moins une extension à installer."
+
+msgid "Enregistrement des réglages de PHP {version}…"
+msgstr "Enregistrement des réglages de PHP {version}…"
+
+msgid "Enregistrer les réglages"
+msgstr "Enregistrer les réglages"
+
+msgid "Enregistrer les réglages de PHP {version} ?"
+msgstr "Enregistrer les réglages de PHP {version} ?"
+
+msgid "Estimation de RAM du pool : {memory} pour {children} processus (memory_limit {limit})."
+msgstr "Estimation de RAM du pool : {memory} pour {children} processus (memory_limit {limit})."
+
+msgid "Extensions de PHP {version}"
+msgstr "Extensions de PHP {version}"
+
+msgid "Extensions installées pour PHP {version}."
+msgstr "Extensions installées pour PHP {version}."
+
+
+msgid "Impossible de lire les versions de PHP : {error}"
+msgstr "Impossible de lire les versions de PHP : {error}"
+
+msgid "Impossible de lire les versions de PHP."
+msgstr "Impossible de lire les versions de PHP."
+
+msgid "Installation d'extensions PHP"
+msgstr "Installation d'extensions PHP"
+
+msgid "Installation de PHP {version}…"
+msgstr "Installation de PHP {version}…"
+
+msgid "Installation de PHP à côté"
+msgstr "Installation de PHP à côté"
+
+msgid "Installation des extensions de PHP {version}…"
+msgstr "Installation des extensions de PHP {version}…"
+
+msgid "Installer PHP {version} à côté ?"
+msgstr "Installer PHP {version} à côté ?"
+
+msgid "Installer les extensions cochées"
+msgstr "Installer les extensions cochées"
+
+msgid "Installer les extensions de PHP {version} ?"
+msgstr "Installer les extensions de PHP {version} ?"
+
+msgid "Installer à côté"
+msgstr "Installer à côté"
+
+msgid "Installé"
+msgstr "Installé"
+
+msgid "Le dépôt Remi n'a pas pu être installé"
+msgstr "Le dépôt Remi n'a pas pu être installé"
+
+msgid "Lecture des versions de PHP"
+msgstr "Lecture des versions de PHP"
+
+msgid "PHP multi-versions"
+msgstr "PHP multi-versions"
+
+msgid "PHP système"
+msgstr "PHP système"
+
+msgid "PHP {version} a passé le test de configuration."
+msgstr "PHP {version} a passé le test de configuration."
+
+msgid "PHP {version} est déjà installé."
+msgstr "PHP {version} est déjà installé."
+
+msgid "PHP {version} installé à côté et démarré."
+msgstr "PHP {version} installé à côté et démarré."
+
+msgid "PHP {version} n'a pas passé le test de configuration."
+msgstr "PHP {version} n'a pas passé le test de configuration."
+
+msgid "Petites valeurs par défaut : la machine a 12/14 Go et tourne sur CPU."
+msgstr "Petites valeurs par défaut : la machine a 12/14 Go et tourne sur CPU."
+
+msgid "Pool du site : socket dédié dans le dossier de la version choisie. Pool partagé : un socket commun par version."
+msgstr "Pool du site : socket dédié dans le dossier de la version choisie. Pool partagé : un socket commun par version."
+
+msgid "Processus PHP-FPM (max_children)"
+msgstr "Processus PHP-FPM (max_children)"
+
+msgid "Réglages : {path}"
+msgstr "Réglages : {path}"
+
+msgid "Réglages PHP"
+msgstr "Réglages PHP"
+
+msgid "Réglages PHP {version}"
+msgstr "Réglages PHP {version}"
+
+msgid "Réglages enregistrés pour PHP {version}."
+msgstr "Réglages enregistrés pour PHP {version}."
+
+msgid "SELinux"
+msgstr "SELinux"
+
+msgid "SELinux est actif : les dossiers des sites sont étiquetés."
+msgstr "SELinux est actif : les dossiers des sites sont étiquetés."
+
+msgid "SELinux est désactivé : l'étiquetage des dossiers est ignoré (aucun paquet supplémentaire n'est requis)."
+msgstr "SELinux est désactivé : l'étiquetage des dossiers est ignoré (aucun paquet supplémentaire n'est requis)."
+
+msgid "Test de configuration PHP"
+msgstr "Test de configuration PHP"
+
+msgid "Test de la configuration de PHP {version}…"
+msgstr "Test de la configuration de PHP {version}…"
+
+msgid "Unité : {unit} · binaire : {binary}"
+msgstr "Unité : {unit} · binaire : {binary}"
+
+msgid "systemd est indisponible : les actions sur PHP sont désactivées."
+msgstr "systemd est indisponible : les actions sur PHP sont désactivées."
