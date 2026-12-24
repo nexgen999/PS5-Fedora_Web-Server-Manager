@@ -132,6 +132,10 @@ def execute(
         return _backup_list(params, paths)
     if action == "backup.create":
         return _backup_create(params, paths, root)
+    if action.startswith("sites.") or action in ("site.test", "php85.install", "selinux.fcontext"):
+        from hostdeck.helper import sites_actions
+
+        return sites_actions.dispatch(action, params, context)
     raise ActionError("unknown_action", f"Action inconnue : {action}")  # pragma: no cover
 
 
