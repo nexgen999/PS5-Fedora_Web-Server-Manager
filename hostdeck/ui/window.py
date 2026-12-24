@@ -14,6 +14,7 @@ from hostdeck.engine.runner import Runner  # noqa: E402
 from hostdeck.i18n import N_, _  # noqa: E402
 from hostdeck.ui.pages.access import AccessPage  # noqa: E402
 from hostdeck.ui.pages.apps import AppsPage  # noqa: E402
+from hostdeck.ui.pages.containers import ContainersPage  # noqa: E402
 from hostdeck.ui.pages.dashboard import DashboardPage  # noqa: E402
 from hostdeck.ui.pages.databases import DatabasesPage  # noqa: E402
 from hostdeck.ui.pages.sites import SitesPage  # noqa: E402
@@ -32,7 +33,7 @@ PAGE_DEFS = [
     ("databases", "drive-harddisk-symbolic", N_("Bases de données"), 0, N_("Installer MariaDB, créer des bases et des utilisateurs avec un mot de passe généré.")),
     ("access", "network-workgroup-symbolic", N_("Accès et domaines"), 0, N_("DDNS changeip ou URL personnalisée, certificats Let's Encrypt et minuteur de renouvellement.")),
     ("webapps", "folder-download-symbolic", N_("Applications web"), 0, N_("Installer WordPress ou h5ai en un clic : téléchargement, base MariaDB et configuration du site.")),
-    ("containers", "view-list-symbolic", N_("Conteneurs"), 8, N_("Gérer Podman ou Docker : conteneurs, images, volumes, journaux et déploiement depuis un formulaire ou un compose.")),
+    ("containers", "view-list-symbolic", N_("Conteneurs"), 0, N_("Gérer Podman ou Docker : conteneurs, images, volumes, journaux et déploiement depuis un formulaire ou un compose.")),
     ("ftp", "folder-remote-symbolic", "FTP", 9, N_("Installer vsftpd et gérer les dossiers, les utilisateurs et les accès FTP.")),
     ("mail", "mail-send-symbolic", N_("Serveur mail"), 10, N_("Installer Postfix, Dovecot et DKIM, créer les boîtes et afficher les avertissements nécessaires.")),
     ("journal", "document-open-recent-symbolic", N_("Journal"), 0, ""),
@@ -197,6 +198,8 @@ class HostDeckWindow(Adw.ApplicationWindow):
             return AccessPage(self)
         if page_id == "webapps":
             return AppsPage(self)
+        if page_id == "containers":
+            return ContainersPage(self)
         return create_placeholder_page(icon_name=icon_name, description=_(description), step=step)
 
     # -- navigation -------------------------------------------------------
