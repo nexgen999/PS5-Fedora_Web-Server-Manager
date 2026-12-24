@@ -44,11 +44,12 @@ PHP_PACKAGES: dict[str, tuple[str, ...]] = {
 }
 PHP_FPM_UNIT = "php-fpm"
 POOL_CHOICES = ("site", "shared")
-CERT_CHOICES = ("none", "selfsigned")
+CERT_CHOICES = ("none", "selfsigned", "letsencrypt")
 SHARED_POOL_SOCKET = "/run/php-fpm/hostdeck-shared.sock"
 SITE_POOL_SOCKET_DIR = "/run/php-fpm"
 
 MAX_DOMAINS = 50
+MAX_PROXIES = 32
 SELINUX_CONTENT_TYPE = "httpd_sys_content_t"
 
 NAME_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$")
@@ -56,6 +57,9 @@ DOMAIN_RE = re.compile(
     r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$"
 )
 DOCROOT_RE = re.compile(r"^/[A-Za-z0-9._/-]+$")
+PROXY_PATH_RE = re.compile(r"^/[A-Za-z0-9._~/-]+$")
+PROXY_HOST_RE = re.compile(r"^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$")
+PROXY_TARGET_RE = re.compile(r"^(https?)://([^/]+)(/.*)?$")
 RESERVED_PREFIXES = (
     "/etc",
     "/usr",
@@ -136,6 +140,100 @@ def validate_docroot(value: object, name: str) -> str:
     if len(path) > 255:
         raise SiteValidationError("Dossier racine trop long.")
     return path
+
+
+# -- emplacements proxy ----------------------------------------------------
+
+
+def normalize_proxy_location(value: object) -> dict:
+    """Valide un emplacement proxy : préfixe, cible http/https, WebSocket."""
+    if not isinstance(value, dict):
+        raise SiteValidationError("Emplacement proxy invalide.")
+    raw_path = value.get("path")
+    if not isinstance(raw_path, str):
+        raise SiteValidationError("Chemin de l'emplacement proxy invalide.")
+    path = raw_path.strip()
+    if not path.startswith("/"):
+        path = "/" + path
+    if path != "/":
+        path = path.rstrip("/")
+    if path == "/":
+        raise SiteValidationError("Le chemin « / » est réservé au site lui-même.")
+    if len(path) > 200 or ".." in path.split("/") or not PROXY_PATH_RE.match(path):
+        raise SiteValidationError(
+            "Chemin proxy invalide : « / » suivi de lettres, chiffres, « . _ ~ - » et « / » (sans « .. »)."
+        )
+    raw_target = value.get("target")
+    if not isinstance(raw_target, str) or not raw_target.strip():
+        raise SiteValidationError("Cible proxy requise (exemple : http://127.0.0.1:8080).")
+    target = raw_target.strip()
+    if len(target) > 300:
+        raise SiteValidationError("Cible proxy trop longue.")
+    match = PROXY_TARGET_RE.match(target)
+    if not match:
+        raise SiteValidationError("Cible proxy invalide : utilise http://hôte:port ou https://hôte:port.")
+    scheme, authority, target_path = match.group(1), match.group(2), match.group(3) or ""
+    if "@" in authority:
+        raise SiteValidationError("La cible proxy ne doit pas contenir d'identifiants.")
+    host = authority
+    port_text = ""
+    if authority.startswith("["):
+        raise SiteValidationError("Adresse IPv6 non prise en charge dans la cible proxy.")
+    if ":" in authority:
+        host, port_text = authority.rsplit(":", 1)
+    if not host or len(host) > 253 or not PROXY_HOST_RE.match(host):
+        raise SiteValidationError("Hôte de la cible proxy invalide.")
+    if port_text:
+        if not port_text.isdigit() or not (1 <= int(port_text) <= 65535):
+            raise SiteValidationError("Port de la cible proxy invalide (1 à 65535).")
+    if target_path:
+        if any(ch.isspace() or ord(ch) < 32 or ch in "\"'<>\\;" for ch in target_path):
+            raise SiteValidationError("Chemin de la cible proxy invalide.")
+        if ".." in target_path.split("/"):
+            raise SiteValidationError("Le chemin de la cible proxy ne doit pas contenir « .. ».")
+        target_path = posixpath.normpath(target_path)
+        if target_path == "/" or target_path == ".":
+            target_path = ""
+        elif not target_path.startswith("/"):
+            target_path = "/" + target_path
+    websocket = value.get("websocket", True)
+    if not isinstance(websocket, bool):
+        raise SiteValidationError("Paramètre WebSocket invalide.")
+    normalized_target = f"{scheme}://{host.lower()}"
+    if port_text:
+        normalized_target += f":{int(port_text)}"
+    normalized_target += target_path
+    return {"path": path, "target": normalized_target, "websocket": websocket}
+
+
+def normalize_proxies(value: object) -> list[dict]:
+    if value is None:
+        return []
+    if not isinstance(value, (list, tuple)):
+        raise SiteValidationError("Liste des emplacements proxy invalide.")
+    out: list[dict] = []
+    seen: set[str] = set()
+    for item in value:
+        loc = normalize_proxy_location(item)
+        if loc["path"] in seen:
+            raise SiteValidationError(f"Emplacement proxy en double : {loc['path']}")
+        seen.add(loc["path"])
+        out.append(loc)
+    if len(out) > MAX_PROXIES:
+        raise SiteValidationError(f"Trop d'emplacements proxy (maximum {MAX_PROXIES}).")
+    return out
+
+
+def parse_proxy_target(target: str) -> dict:
+    """Décompose une cible déjà validée : {scheme, authority, target_path}."""
+    match = PROXY_TARGET_RE.match(target or "")
+    if not match:
+        return {"scheme": "http", "authority": "127.0.0.1", "target_path": ""}
+    return {
+        "scheme": match.group(1),
+        "authority": match.group(2),
+        "target_path": match.group(3) or "",
+    }
 
 
 def normalize_site(params: dict) -> dict:
@@ -241,6 +339,8 @@ def _summary_line(site: dict) -> str:
     php_label = "aucun" if site["php"] == "none" else f"PHP {site['php']} (pool {site['php_pool']})"
     if site["cert"] == "selfsigned":
         https_label = "auto-signé"
+    elif site["cert"] == "letsencrypt":
+        https_label = "Let's Encrypt"
     else:
         https_label = "aucun"
     return (
@@ -260,6 +360,29 @@ def _apache_php_block(site: dict) -> str:
     )
 
 
+def _apache_proxy_block(site: dict) -> str:
+    proxies = site.get("proxies") or []
+    if not proxies:
+        return ""
+    lines = ["    ProxyPreserveHost On", ""]
+    for loc in proxies:
+        parts = parse_proxy_target(loc["target"])
+        base = f"{parts['scheme']}://{parts['authority']}"
+        backend = base + (parts["target_path"] or loc["path"])
+        suffix = " upgrade=websocket" if loc.get("websocket") else ""
+        lines.append(f'    ProxyPass "{loc["path"]}" "{backend}" retry=0{suffix}')
+        lines.append(f'    ProxyPassReverse "{loc["path"]}" "{backend}"')
+        lines.append(f'    <Location "{loc["path"]}">')
+        lines.append('        RequestHeader set X-Forwarded-For "expr=%{REMOTE_ADDR}"')
+        lines.append('        RequestHeader set X-Forwarded-Proto "expr=%{REQUEST_SCHEME}"')
+        if loc.get("websocket"):
+            lines.append('        RequestHeader set Upgrade "expr=%{HTTP:Upgrade}"')
+            lines.append('        RequestHeader set Connection "expr=%{HTTP:Connection}"')
+        lines.append("    </Location>")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def _apache_body(site: dict) -> str:
     lines = [
         f"    ServerName {site['domains'][0]}",
@@ -276,6 +399,7 @@ def _apache_body(site: dict) -> str:
         "    </Directory>",
         "",
     ]
+    lines.append(_apache_proxy_block(site))
     lines.append(_apache_php_block(site))
     return "\n".join(line for line in lines if line is not None).rstrip() + "\n"
 
@@ -316,6 +440,30 @@ def _nginx_php_block(site: dict) -> str:
     )
 
 
+def _nginx_proxy_blocks(site: dict) -> str:
+    proxies = site.get("proxies") or []
+    if not proxies:
+        return ""
+    lines: list[str] = []
+    for loc in proxies:
+        parts = parse_proxy_target(loc["target"])
+        base = f"{parts['scheme']}://{parts['authority']}"
+        pass_target = base + (parts["target_path"] if parts["target_path"] else "")
+        lines.append(f"    location {loc['path']} {{")
+        lines.append(f"        proxy_pass {pass_target};")
+        lines.append("        proxy_http_version 1.1;")
+        lines.append("        proxy_set_header Host $host;")
+        lines.append("        proxy_set_header X-Real-IP $remote_addr;")
+        lines.append("        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;")
+        lines.append("        proxy_set_header X-Forwarded-Proto $scheme;")
+        if loc.get("websocket"):
+            lines.append("        proxy_set_header Upgrade $http_upgrade;")
+            lines.append('        proxy_set_header Connection "upgrade";')
+        lines.append("    }")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def _nginx_server(site: dict, *, ssl: bool, redirect: bool) -> str:
     listen = "    listen 443 ssl;\n    listen [::]:443 ssl;\n" if ssl else "    listen 80;\n    listen [::]:80;\n"
     lines = ["server {", listen.rstrip("\n")]
@@ -337,6 +485,10 @@ def _nginx_server(site: dict, *, ssl: bool, redirect: bool) -> str:
         "    }",
         "",
     ]
+    proxy_block = _nginx_proxy_blocks(site)
+    if proxy_block:
+        lines.append(proxy_block.rstrip("\n"))
+        lines.append("")
     php_block = _nginx_php_block(site)
     if php_block:
         lines.append(php_block.rstrip("\n"))
