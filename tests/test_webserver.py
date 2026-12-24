@@ -643,7 +643,7 @@ class BackupTest(WebServerCommon):
 
     def test_create_invalid_scope(self) -> None:
         with self.assertRaises(ActionError) as ctx:
-            self.run_action("backup.create", {"scope": "mail"}, FakeRun())
+            self.run_action("backup.create", {"scope": "inconnu"}, FakeRun())
         self.assertEqual(ctx.exception.code, "invalid_params")
 
     def test_prune_keeps_last_backups(self) -> None:
